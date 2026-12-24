@@ -19,7 +19,7 @@ A platform for analyzing civilizational patterns through Biblical chronology and
 ## Architecture
 
 ### Backend (`backend/`)
-- **Language**: Python 3.11+
+- **Language**: Python 3.11 or 3.12
 - **Framework**: FastAPI
 - **Data Validation**: Pydantic
 
@@ -43,7 +43,7 @@ A platform for analyzing civilizational patterns through Biblical chronology and
 ## Quick Start
 
 ### Prerequisites
-- Python 3.11+
+- Python 3.11 or 3.12
 - Docker & Docker Compose
 - Node.js 18+ (for frontend)
 
@@ -142,7 +142,7 @@ cd frontend && npm run build
 ## Technology Stack
 
 **Backend**
-- Python 3.11+ with FastAPI
+- Python 3.11 or 3.12 with FastAPI
 - Pydantic for validation
 - SQLAlchemy ORM
 - Alembic migrations
