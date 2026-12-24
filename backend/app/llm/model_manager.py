@@ -4,8 +4,6 @@ Model download, loading, and inference management (CPU-optimized)
 import os
 from pathlib import Path
 from typing import Optional, Dict, Any
-from llama_cpp import Llama
-from huggingface_hub import hf_hub_download
 from .config import LLMConfig
 
 
@@ -14,7 +12,7 @@ class ModelManager:
     
     def __init__(self, config: LLMConfig):
         self.config = config
-        self.model: Optional[Llama] = None
+        self.model: Optional[Any] = None
         self.model_path = Path(config.model_path)
         self.model_path.mkdir(parents=True, exist_ok=True)
     
@@ -53,6 +51,9 @@ class ModelManager:
             "mistral-7b-instruct": "TheBloke/Mistral-7B-Instruct-v0.2-GGUF",
         }
         
+        # Imported here so the API can run without the optional LLM packages.
+        from huggingface_hub import hf_hub_download
+
         repo_id = model_repos.get(self.config.model_name, "LiquidAI/LFM2-1.2B-RAG-GGUF")
         
         try:
@@ -73,6 +74,8 @@ class ModelManager:
     
     def load_model(self) -> None:
         """Load model into memory (CPU-optimized)"""
+        from llama_cpp import Llama
+
         model_path = self.download_model()
         
         print(f"🔄 Loading model from {model_path}...")

@@ -4,8 +4,9 @@ All utility scripts for the Sigandwa system.
 
 ## 🚀 Setup Scripts
 
-- `setup.sh` - Main system setup (run first)
-- `setup_database.py` - Initialize PostgreSQL schema
+- `../setup.sh` - Main system setup (run first)
+- `../data/seed/seed_db.py` - Load the core data set (run by `setup.sh`, safe to repeat)
+- `setup_database.py` - Create tables without Alembic; `--reset` drops all data first
 - `setup_llm.sh` - Install LLM components
 - `setup_llm_cpu.sh` - CPU-only LLM setup
 - `setup_llm_venv.sh` - Create LLM virtual environment
@@ -23,12 +24,21 @@ All utility scripts for the Sigandwa system.
 - `seed_indicators.py` - Seed indicator data
 - `seed_prophecy_data.py` - Seed prophecy data
 
-## 🔗 Graph Database
+## 🔗 Links
 
-- `link_patterns.py` - Link pattern relationships
-- `link_prophecies.py` - Link prophecy relationships
+- `link_patterns.py` - Link events to patterns
+- `link_prophecies.py` - Link prophecies to events
+
+## ⚠️ Do not run
+
+- `seed_prophecies.py`, `seed_prophecies_direct.py` - Delete every prophecy and then fail, because
+  they write to a column that does not exist
 
 ## 🧪 Testing
+
+Automated tests are in `backend/tests`. `test_system.py` is out of date: it calls endpoints that
+do not exist.
+
 
 - `test_system.py` - System integration tests
 - `test_system_status.py` - Quick health check
@@ -46,7 +56,7 @@ All scripts should be run from the project root:
 
 ```bash
 # From project root
-cd ~/Desktop/WAZI\ LABS\ AFRICA/sigandwa
+cd sigandwa
 
 # Run any script
 ./scripts/verify_integration.sh

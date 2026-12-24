@@ -24,11 +24,10 @@ echo "--------------------------------------------------------------------------
 curl -s http://localhost:8000/api/v1/simulation/risk-assessment | python3 -c "
 import sys, json
 data = json.load(sys.stdin)
-print(f\"Overall Risk Score: {data['overall_risk_score']:.3f}/1.0\")
-print(f\"Risk Level: {data['risk_level'].upper()}\")
+print(data['message'])
 print(f\"Patterns Assessed: {data['total_patterns_assessed']}\")
 print(f\"Patterns with Matches: {data['patterns_with_matches']}\")
-print(\"\nTop 3 Risks:\")
+print(\"\nClosest pattern matches:\")
 for i, risk in enumerate(data['top_risks'][:3], 1):
     print(f\"  {i}. {risk['pattern_name']}\")
     print(f\"     Match Score: {risk['match_score']:.2f}\")
@@ -42,18 +41,19 @@ curl -s http://localhost:8000/api/v1/simulation/patterns/1/preconditions | pytho
 import sys, json
 data = json.load(sys.stdin)
 print(f\"Pattern: {data['pattern_name']}\")
-print(f\"Match Score: {data['match_score']:.2f} ({data['match_score']*100:.0f}%)\")
-print(f\"Risk Level: {data['risk_level'].upper()}\")
+score = data['match_score']
+print('Match Score:', 'not measured' if score is None else f'{score:.2f}')
+print(f\"Not Measured: {', '.join(data['unmeasured_preconditions']) or 'none'}\")
 print(f\"Matched Preconditions: {', '.join(data['matched_preconditions'])}\")
 if data['missing_preconditions']:
     print(f\"Missing Preconditions: {', '.join(data['missing_preconditions'])}\")
 else:
-    print('Missing Preconditions: None (ALL CONDITIONS MET!)')
+    print('Missing Preconditions: none')
 print(f\"Typical Duration: {data['typical_duration_years']} years\")
 "
 echo ""
 
-echo "📈 4. TRAJECTORY PROJECTION: Moral Decay → Judgment"
+echo "📈 4. SPACING OF PAST EVENTS: Moral Decay → Judgment"
 echo "--------------------------------------------------------------------------------"
 curl -s "http://localhost:8000/api/v1/simulation/patterns/1/trajectory?current_year=2026" | python3 -c "
 import sys, json
@@ -61,11 +61,9 @@ data = json.load(sys.stdin)
 print(f\"Pattern: {data['pattern_name']}\")
 print(f\"Historical Instances: {data['historical_instances']}\")
 print(f\"Average Interval: {data['average_interval_years']:.0f} years\")
-print(f\"Last Occurrence: {data['last_occurrence']} (Sodom & Gomorrah)\")
+print(f\"Last Occurrence: {data['last_occurrence']}\")
 print(f\"Years Since Last: {data['years_since_last']}\")
-print(f\"Progress Through Cycle: {data['progress_through_cycle']}\")
-print(f\"Likelihood: {data['likelihood']}\")
-print(f\"Confidence: {data['confidence']:.2f}\")
+print(data['note'])
 "
 echo ""
 
@@ -78,7 +76,7 @@ print(f\"Total Prophecies: {data['total_prophecies']}\")
 print(f\"Complete: {data['complete']}\")
 print(f\"Partial: {data['partial']}\")
 print(f\"Pending: {data['pending']}\")
-print(f\"\nEschatological Outlook:\")
+print(f\"\nData completeness:\")
 print(f\"  {data['eschatological_outlook']}\")
 print(f\"\nPending Prophecies:\")
 for prophecy in data['pending_prophecies']:
@@ -100,12 +98,10 @@ data = json.load(sys.stdin)
 print(f\"Scenario ID: {data['id']}\")
 print(f\"Name: {data['name']}\")
 print(f\"Patterns Analyzed: {len(data['matched_patterns'])}\")
-print(f\"Confidence Score: {data['confidence_score']:.3f}\")
 print(f\"\nMatched Patterns:\")
 for pattern in data['matched_patterns']:
     print(f\"  - {pattern['pattern_name']}\")
     print(f\"    Match Score: {pattern['match_score']:.2f}\")
-    print(f\"    Risk Level: {pattern['risk_level'].upper()}\")
 "
 echo ""
 
@@ -113,10 +109,8 @@ echo "==========================================================================
 echo " ✅ PHASE 4 DEMONSTRATION COMPLETE"
 echo "================================================================================"
 echo ""
-echo "System Status: FULLY OPERATIONAL"
-echo ""
 echo "Documentation:"
 echo "  - API Docs: http://localhost:8000/docs"
-echo "  - Phase 4 Report: PHASE_4_COMPLETION.md"
-echo "  - System Docs: SYSTEM_DOCUMENTATION.md"
+echo "  - Phase 4 Report: docs/PHASE_4_COMPLETION.md"
+echo "  - System Docs: docs/SYSTEM_DOCUMENTATION.md"
 echo ""

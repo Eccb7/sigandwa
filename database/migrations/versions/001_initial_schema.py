@@ -8,7 +8,7 @@ Create Date: 2026-01-08
 """
 from alembic import op
 import sqlalchemy as sa
-from sqlalchemy.dialects.postgresql import JSON
+from sqlalchemy.dialects.postgresql import ENUM, JSON
 
 # revision identifiers, used by Alembic.
 revision = '001_initial_schema'
@@ -19,26 +19,29 @@ depends_on = None
 
 def upgrade() -> None:
     # Create chronology_era enum
-    chronology_era_enum = sa.Enum(
+    chronology_era_enum = ENUM(
         'CREATION_TO_FLOOD', 'FLOOD_TO_ABRAHAM', 'PATRIARCHS', 'EGYPTIAN_BONDAGE',
         'EXODUS_TO_JUDGES', 'UNITED_MONARCHY', 'DIVIDED_KINGDOM', 'EXILE',
         'POST_EXILE', 'INTERTESTAMENTAL', 'NEW_TESTAMENT', 'EARLY_CHURCH',
         'ROMAN_EMPIRE', 'MEDIEVAL', 'REFORMATION', 'COLONIAL', 'MODERN', 'CONTEMPORARY',
-        name='chronologyera'
+        name='chronologyera',
+        create_type=False,  # created explicitly below
     )
     chronology_era_enum.create(op.get_bind(), checkfirst=True)
 
     # Create event_type enum
-    event_type_enum = sa.Enum(
+    event_type_enum = ENUM(
         'POLITICAL', 'ECONOMIC', 'RELIGIOUS', 'MILITARY', 'SOCIAL', 'NATURAL', 'PROPHETIC',
-        name='eventtype'
+        name='eventtype',
+        create_type=False,  # created explicitly below
     )
     event_type_enum.create(op.get_bind(), checkfirst=True)
 
     # Create fulfillment_type enum
-    fulfillment_type_enum = sa.Enum(
+    fulfillment_type_enum = ENUM(
         'COMPLETE', 'PARTIAL', 'REPEATED', 'CONDITIONAL', 'PENDING', 'SYMBOLIC',
-        name='fulfillmenttype'
+        name='fulfillmenttype',
+        create_type=False,  # created explicitly below
     )
     fulfillment_type_enum.create(op.get_bind(), checkfirst=True)
 
@@ -265,6 +268,6 @@ def downgrade() -> None:
     op.drop_table('chronology_events')
 
     # Drop enums
-    sa.Enum(name='fulfillmenttype').drop(op.get_bind())
-    sa.Enum(name='eventtype').drop(op.get_bind())
-    sa.Enum(name='chronologyera').drop(op.get_bind())
+    ENUM(name='fulfillmenttype').drop(op.get_bind(), checkfirst=True)
+    ENUM(name='eventtype').drop(op.get_bind(), checkfirst=True)
+    ENUM(name='chronologyera').drop(op.get_bind(), checkfirst=True)

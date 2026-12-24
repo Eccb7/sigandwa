@@ -1,31 +1,36 @@
 """
-Simulation Engine - Core scenario modeling and forecasting logic.
-Projects future trajectories based on historical patterns and current indicators.
+Simulation Engine - compares current indicators and past events with pattern templates.
+
+Nothing here has been calibrated against historical outcomes. The engine therefore
+reports what it measured and what it could not, and gives no risk level, likelihood
+or confidence figure.
 """
 
 from sqlalchemy.orm import Session
-from typing import List, Dict, Optional, Any, Tuple
+from typing import List, Dict, Optional, Any
 from datetime import datetime
 import statistics
 
 from app.models.simulation import WorldIndicator, SimulationScenario
 from app.models.chronology import ChronologyEvent, Pattern
-from app.models.prophecy import ProphecyText, ProphecyFulfillment
+from app.models.prophecy import FulfillmentType, ProphecyText, ProphecyFulfillment
 from app.patterns.library import PatternLibrary
 from app.prophecy.library import ProphecyLibrary
+from app.chronology.years import add_years, years_between
+from app.simulation.indicator_map import PRECONDITION_INDICATORS, PRESENT_THRESHOLD
+from app.textmatch import contains_term
 
 
 class SimulationEngine:
     """
     Biblical Cliodynamic simulation engine.
-    Models future scenarios based on pattern recurrence and prophetic frameworks.
+    Relates pattern templates to indicators, past events and prophecies.
     """
 
-    # Risk severity levels
-    RISK_CRITICAL = "critical"  # Imminent threat
-    RISK_HIGH = "high"  # Likely within 5-10 years
-    RISK_MODERATE = "moderate"  # Possible within 20-50 years
-    RISK_LOW = "low"  # Distant or unlikely
+    NOT_ASSESSED = "not_assessed"
+
+    # Fewer events than this say nothing useful about a recurrence interval.
+    MIN_INSTANCES_FOR_INTERVAL = 5
 
     def __init__(self, db: Session):
         """Initialize the simulation engine with database session."""
@@ -56,8 +61,8 @@ class SimulationEngine:
             return {
                 "total_indicators": 0,
                 "categories": {},
-                "latest_indicators": [],
-                "risk_assessment": "No current indicators available",
+                "by_category": {},
+                "latest_timestamp": None,
             }
 
         # Group by category
@@ -71,6 +76,8 @@ class SimulationEngine:
                     "name": indicator.indicator_name,
                     "value": indicator.value,
                     "description": indicator.description,
+                    "data_source": indicator.data_source,
+                    "extra_data": indicator.extra_data,
                     "timestamp": indicator.timestamp.isoformat() if indicator.timestamp else None,
                 }
             )
@@ -84,69 +91,79 @@ class SimulationEngine:
             else None,
         }
 
-    def detect_pattern_preconditions(self, pattern_id: int) -> Dict[str, Any]:
+    def _indicator_strengths(
+        self, indicator_ids: Optional[List[int]] = None
+    ) -> Dict[str, Optional[float]]:
         """
-        Check if current indicators match pattern preconditions.
+        Position of each indicator on its own declared scale, from 0 to 1.
+
+        Uses the latest reading of each indicator. None means that the reading cannot be
+        placed on a scale (for example a raw head count with no agreed minimum and maximum).
+        """
+        query = self.db.query(WorldIndicator)
+        if indicator_ids is not None:
+            query = query.filter(WorldIndicator.id.in_(indicator_ids))
+
+        strengths: Dict[str, Optional[float]] = {}
+        for ind in query.order_by(WorldIndicator.timestamp, WorldIndicator.id):
+            scale = ind.extra_data if isinstance(ind.extra_data, dict) else {}
+            low, high = scale.get("scale_min"), scale.get("scale_max")
+            if ind.value is None or low is None or high is None or high <= low:
+                strengths[ind.indicator_name] = None
+            else:
+                strengths[ind.indicator_name] = min(max((ind.value - low) / (high - low), 0.0), 1.0)
+        return strengths
+
+    def detect_pattern_preconditions(
+        self, pattern_id: int, indicator_ids: Optional[List[int]] = None
+    ) -> Dict[str, Any]:
+        """
+        Check which of a pattern's preconditions the indicators show.
 
         Args:
             pattern_id: Pattern ID to check
+            indicator_ids: Use only these indicators (default: all)
 
         Returns:
-            Dictionary with precondition matching analysis
+            Each precondition as matched, missing or unmeasured. match_score is the mean
+            strength of the measured ones, or None if nothing was measured.
         """
         pattern = self.pattern_library.get_pattern_by_id(pattern_id)
         if not pattern:
             return {"error": "Pattern not found"}
 
-        # Get current indicators
-        indicators = self.db.query(WorldIndicator).order_by(WorldIndicator.timestamp.desc()).all()
+        strengths = self._indicator_strengths(indicator_ids)
+        matched, missing, unmeasured, evidence = [], [], [], []
 
-        if not indicators:
-            return {
-                "pattern_id": pattern_id,
-                "pattern_name": pattern.name,
-                "match_score": 0.0,
-                "matched_preconditions": [],
-                "missing_preconditions": pattern.preconditions or [],
-                "message": "No current indicators available for analysis",
+        for precondition in pattern.preconditions or []:
+            readings = {
+                name: strengths[name]
+                for name in PRECONDITION_INDICATORS.get(precondition, [])
+                if strengths.get(name) is not None
             }
+            if not readings:
+                unmeasured.append(precondition)
+                continue
 
-        # Extract keywords from indicators
-        indicator_keywords = set()
-        for ind in indicators:
-            if ind.indicator_name:
-                indicator_keywords.update(ind.indicator_name.lower().split())
-            if ind.description:
-                indicator_keywords.update(ind.description.lower().split())
-            if ind.extra_data and isinstance(ind.extra_data, dict):
-                for key, val in ind.extra_data.items():
-                    if isinstance(val, str):
-                        indicator_keywords.update(val.lower().split())
+            strength = statistics.mean(readings.values())
+            evidence.append(
+                {"precondition": precondition, "strength": strength, "indicators": readings}
+            )
+            (matched if strength >= PRESENT_THRESHOLD else missing).append(precondition)
 
-        # Match preconditions
-        preconditions = pattern.preconditions or []
-        matched = []
-        missing = []
-
-        for precondition in preconditions:
-            precondition_lower = precondition.lower()
-            # Simple keyword matching
-            if any(kw in precondition_lower for kw in indicator_keywords):
-                matched.append(precondition)
-            else:
-                missing.append(precondition)
-
-        match_score = len(matched) / len(preconditions) if preconditions else 0.0
-
+        total = len(pattern.preconditions or [])
         return {
             "pattern_id": pattern_id,
             "pattern_name": pattern.name,
             "pattern_type": pattern.pattern_type,
-            "total_preconditions": len(preconditions),
+            "total_preconditions": total,
             "matched_preconditions": matched,
             "missing_preconditions": missing,
-            "match_score": match_score,
-            "risk_level": self._calculate_risk_level(match_score),
+            "unmeasured_preconditions": unmeasured,
+            "coverage": len(evidence) / total if total else 0.0,
+            "match_score": statistics.mean(e["strength"] for e in evidence) if evidence else None,
+            "evidence": evidence,
+            "risk_level": self.NOT_ASSESSED,
             "typical_duration_years": pattern.typical_duration_years,
         }
 
@@ -161,20 +178,22 @@ class SimulationEngine:
             List of analogous historical events with similarity scores
         """
         keywords = current_conditions.get("keywords", [])
-        categories = current_conditions.get("categories", [])
+        categories = {c.lower() for c in current_conditions.get("categories", [])}
 
         if not keywords and not categories:
             return []
 
-        # Search for events matching keywords
-        events = self.db.query(ChronologyEvent).all()
+        events = self.db.query(ChronologyEvent).order_by(ChronologyEvent.year_start).all()
+        if categories:
+            events = [e for e in events if e.event_type.value in categories]
         analogs = []
 
         for event in events:
-            search_text = f"{event.name} {event.description or ''}".lower()
-            matched_keywords = [kw for kw in keywords if kw.lower() in search_text]
+            search_text = f"{event.name} {event.description or ''}"
+            matched_keywords = [kw for kw in keywords if contains_term(search_text, kw)]
 
-            if matched_keywords:
+            if matched_keywords or not keywords:
+                # With no keywords there is nothing to rank by: events only share a category.
                 similarity = len(matched_keywords) / len(keywords) if keywords else 0.0
 
                 analogs.append(
@@ -198,72 +217,52 @@ class SimulationEngine:
         self, pattern_id: int, current_year: int = 2026
     ) -> Dict[str, Any]:
         """
-        Project future trajectory based on pattern recurrence.
+        Describe the spacing of a pattern's past occurrences.
+
+        This is a description of the linked events, not a forecast: whether the pattern
+        recurs at regular intervals at all has not been tested.
 
         Args:
-            pattern_id: Pattern ID to project
-            current_year: Starting year for projection
-
-        Returns:
-            Dictionary with trajectory forecast
+            pattern_id: Pattern ID to describe
+            current_year: Year to measure the time since the last occurrence from
         """
         pattern = self.pattern_library.get_pattern_by_id(pattern_id)
         if not pattern:
             return {"error": "Pattern not found"}
 
-        # Analyze historical instances
         analysis = self.pattern_library.analyze_pattern_recurrence(pattern_id)
+        count = analysis["total_instances"]
 
-        if analysis["total_instances"] == 0:
+        if count < self.MIN_INSTANCES_FOR_INTERVAL:
             return {
                 "pattern_id": pattern_id,
                 "pattern_name": pattern.name,
-                "projection": "Insufficient historical data for projection",
-                "confidence": 0.0,
+                "projection": (
+                    f"Insufficient historical data: {count} linked event(s), at least "
+                    f"{self.MIN_INSTANCES_FOR_INTERVAL} needed"
+                ),
             }
 
-        # Calculate projection
-        avg_interval = analysis.get("average_interval_years", pattern.typical_duration_years or 100)
-        last_occurrence = analysis.get("most_recent_occurrence")
+        avg_interval = analysis["average_interval_years"]
+        last_occurrence = analysis["most_recent_occurrence"]
+        next_at_average = add_years(last_occurrence, round(avg_interval))
 
-        if last_occurrence:
-            years_since = current_year - last_occurrence
-            progress_ratio = years_since / avg_interval if avg_interval > 0 else 0
-
-            if progress_ratio >= 0.8:
-                likelihood = "High - Pattern interval nearing completion"
-            elif progress_ratio >= 0.5:
-                likelihood = "Moderate - Pattern midway through typical cycle"
-            elif progress_ratio >= 0.2:
-                likelihood = "Low - Pattern recently occurred"
-            else:
-                likelihood = "Very Low - Pattern just completed"
-
-            estimated_next = last_occurrence + avg_interval
-            years_until = estimated_next - current_year
-
-            return {
-                "pattern_id": pattern_id,
-                "pattern_name": pattern.name,
-                "pattern_type": pattern.pattern_type,
-                "historical_instances": analysis["total_instances"],
-                "average_interval_years": avg_interval,
-                "last_occurrence": last_occurrence,
-                "years_since_last": years_since,
-                "progress_through_cycle": f"{progress_ratio * 100:.1f}%",
-                "estimated_next_occurrence": estimated_next if years_until > 0 else None,
-                "years_until_next": years_until if years_until > 0 else None,
-                "likelihood": likelihood,
-                "confidence": min(analysis["total_instances"] / 5.0, 1.0),  # More instances = higher confidence
-                "trajectory_phases": self._generate_trajectory_phases(pattern, years_until),
-            }
-        else:
-            return {
-                "pattern_id": pattern_id,
-                "pattern_name": pattern.name,
-                "projection": "No historical occurrences found",
-                "confidence": 0.0,
-            }
+        return {
+            "pattern_id": pattern_id,
+            "pattern_name": pattern.name,
+            "pattern_type": pattern.pattern_type,
+            "historical_instances": count,
+            "average_interval_years": avg_interval,
+            "interval_stdev_years": analysis["interval_stdev_years"],
+            "last_occurrence": last_occurrence,
+            "years_since_last": years_between(last_occurrence, current_year),
+            "next_at_average_interval": next_at_average,
+            "average_interval_already_passed": next_at_average < current_year,
+            "note": (
+                "Spacing of the events linked in this database. "
+                "Not calibrated and not a prediction."
+            ),
+        }
 
     def create_scenario(
         self,
@@ -306,15 +305,12 @@ class SimulationEngine:
         matched_patterns = []
         if pattern_ids:
             for pat_id in pattern_ids:
-                precondition_match = self.detect_pattern_preconditions(pat_id)
-                if precondition_match.get("match_score", 0) > 0:
+                precondition_match = self.detect_pattern_preconditions(pat_id, indicator_ids)
+                if precondition_match.get("matched_preconditions"):
                     matched_patterns.append(precondition_match)
 
         # Generate trajectory
         trajectory = self._generate_scenario_trajectory(matched_patterns)
-
-        # Calculate confidence
-        confidence = self._calculate_scenario_confidence(matched_patterns, input_indicators)
 
         # Create scenario
         scenario = SimulationScenario(
@@ -324,7 +320,7 @@ class SimulationEngine:
             assumptions=assumptions or {},
             matched_patterns=matched_patterns,
             trajectory=trajectory,
-            confidence_score=confidence,
+            confidence_score=None,  # nothing here has been calibrated
             created_at=datetime.utcnow(),
         )
 
@@ -346,7 +342,7 @@ class SimulationEngine:
 
     def analyze_prophetic_timeline(self) -> Dict[str, Any]:
         """
-        Analyze prophetic timeline for pending fulfillments.
+        Summarise which prophecies are linked to events in the database.
 
         Returns:
             Dictionary with prophetic analysis
@@ -375,13 +371,12 @@ class SimulationEngine:
                     }
                 )
             else:
-                from app.models.prophecy import FulfillmentType
+                unlinked = self._elements_without_complete_link(prophecy, fulfillments)
+                has_complete = any(
+                    f.fulfillment_type == FulfillmentType.COMPLETE for f in fulfillments
+                )
 
-                has_complete = any(f.fulfillment_type == FulfillmentType.COMPLETE for f in fulfillments)
-                has_partial = any(f.fulfillment_type == FulfillmentType.PARTIAL for f in fulfillments)
-                has_pending = any(f.fulfillment_type == FulfillmentType.PENDING for f in fulfillments)
-
-                if has_pending or (has_partial and not has_complete):
+                if unlinked or not has_complete:
                     partial_count += 1
                     partial_prophecies.append(
                         {
@@ -389,9 +384,10 @@ class SimulationEngine:
                             "reference": prophecy.reference,
                             "fulfillments": len(fulfillments),
                             "types": [f.fulfillment_type.value for f in fulfillments],
+                            "elements_without_complete_link": unlinked,
                         }
                     )
-                elif has_complete:
+                else:
                     complete_count += 1
 
         return {
@@ -401,214 +397,70 @@ class SimulationEngine:
             "pending": pending_count,
             "pending_prophecies": pending_prophecies,
             "partial_prophecies": partial_prophecies,
-            "eschatological_outlook": self._assess_eschatological_status(
-                pending_prophecies, partial_prophecies
+            "eschatological_outlook": (
+                f"In this database {complete_count} of {len(prophecies)} prophecies have every "
+                f"element linked to an event, {partial_count} have some, and {pending_count} have "
+                "none. This describes how complete the data is, not the state of the world."
             ),
         }
 
+    @staticmethod
+    def _elements_without_complete_link(
+        prophecy: ProphecyText, fulfillments: List[ProphecyFulfillment]
+    ) -> List[str]:
+        """IDs of a prophecy's elements that no COMPLETE fulfillment covers."""
+        elements = prophecy.elements if isinstance(prophecy.elements, list) else []
+        ids = [e["id"] for e in elements if isinstance(e, dict) and "id" in e]
+        covered = {
+            element
+            for f in fulfillments
+            if f.fulfillment_type == FulfillmentType.COMPLETE
+            for element in f.elements_fulfilled or []
+        }
+        return [i for i in ids if i not in covered]
+
     def calculate_civilization_risk_score(self) -> Dict[str, Any]:
         """
-        Calculate overall civilization risk score based on pattern preconditions.
+        Compare the current indicators with every pattern.
 
-        Returns:
-            Dictionary with risk assessment
+        No overall score is given. A meaningful one needs a model tested on past outcomes,
+        which does not exist yet, so overall_risk_score is None.
         """
         patterns = self.pattern_library.get_all_patterns()
-        indicators = self.db.query(WorldIndicator).all()
-
-        if not indicators:
-            return {
-                "overall_risk_score": 0.0,
-                "risk_level": self.RISK_LOW,
-                "message": "No indicators available for risk assessment",
-            }
-
-        pattern_risks = []
-
-        for pattern in patterns:
-            precondition_match = self.detect_pattern_preconditions(pattern.id)
-            match_score = precondition_match.get("match_score", 0.0)
-
-            if match_score > 0:
-                # Weight by pattern severity
-                severity_weights = {
-                    "decline": 0.8,
-                    "collapse": 1.0,
-                    "judgment": 0.9,
-                    "fall": 0.85,
-                    "fragmentation": 0.7,
-                    "default": 0.5,
-                }
-
-                pattern_type = pattern.pattern_type.lower()
-                weight = severity_weights.get(pattern_type, severity_weights["default"])
-
-                weighted_score = match_score * weight
-
-                pattern_risks.append(
-                    {
-                        "pattern_id": pattern.id,
-                        "pattern_name": pattern.name,
-                        "pattern_type": pattern.pattern_type,
-                        "match_score": match_score,
-                        "weighted_risk": weighted_score,
-                        "matched_preconditions": precondition_match.get("matched_preconditions", []),
-                    }
-                )
-
-        # Sort by risk descending
-        pattern_risks.sort(key=lambda p: p["weighted_risk"], reverse=True)
-
-        # Calculate overall score
-        if pattern_risks:
-            overall_score = statistics.mean([p["weighted_risk"] for p in pattern_risks])
-        else:
-            overall_score = 0.0
-
-        risk_level = self._calculate_risk_level(overall_score)
+        results = [self.detect_pattern_preconditions(p.id) for p in patterns]
+        measured = [r for r in results if r["match_score"] is not None]
+        measured.sort(key=lambda r: (r["coverage"], r["match_score"]), reverse=True)
 
         return {
-            "overall_risk_score": overall_score,
-            "risk_level": risk_level,
+            "overall_risk_score": None,
+            "risk_level": self.NOT_ASSESSED,
+            "message": (
+                "No overall risk score: the patterns have not been tested against historical "
+                "outcomes. Shown below is how far the current indicators match each pattern."
+            ),
             "total_patterns_assessed": len(patterns),
-            "patterns_with_matches": len(pattern_risks),
-            "top_risks": pattern_risks[:5],  # Top 5 risks
-            "risk_categories": self._categorize_risks(pattern_risks),
+            "patterns_with_matches": sum(1 for r in measured if r["matched_preconditions"]),
+            "patterns_not_measurable": [
+                r["pattern_name"] for r in results if r["match_score"] is None
+            ],
+            "top_risks": measured[:5],
         }
 
     # Private helper methods
 
-    def _calculate_risk_level(self, match_score: float) -> str:
-        """Convert match score to risk level."""
-        if match_score >= 0.8:
-            return self.RISK_CRITICAL
-        elif match_score >= 0.6:
-            return self.RISK_HIGH
-        elif match_score >= 0.3:
-            return self.RISK_MODERATE
-        else:
-            return self.RISK_LOW
-
-    def _generate_trajectory_phases(
-        self, pattern: Pattern, years_until: Optional[int]
-    ) -> List[Dict[str, Any]]:
-        """Generate trajectory phases for pattern projection."""
-        if not years_until or years_until <= 0:
-            return []
-
-        phases = []
-        indicators = pattern.indicators or []
-        outcomes = pattern.outcomes or []
-
-        # Early phase: Preconditions active
-        phases.append(
-            {
-                "phase": "Preconditions Active",
-                "timeframe": "Current",
-                "characteristics": pattern.preconditions or [],
-                "years_range": [0, int(years_until * 0.3)],
-            }
-        )
-
-        # Middle phase: Indicators manifest
-        phases.append(
-            {
-                "phase": "Indicators Manifesting",
-                "timeframe": f"Next {int(years_until * 0.4)} years",
-                "characteristics": indicators,
-                "years_range": [int(years_until * 0.3), int(years_until * 0.7)],
-            }
-        )
-
-        # Late phase: Outcomes materialize
-        phases.append(
-            {
-                "phase": "Outcomes Materializing",
-                "timeframe": f"Years {int(years_until * 0.7)}-{years_until}",
-                "characteristics": outcomes,
-                "years_range": [int(years_until * 0.7), years_until],
-            }
-        )
-
-        return phases
-
-    def _generate_scenario_trajectory(self, matched_patterns: List[Dict[str, Any]]) -> Dict[str, Any]:
-        """Generate trajectory based on matched patterns."""
+    def _generate_scenario_trajectory(
+        self, matched_patterns: List[Dict[str, Any]]
+    ) -> Dict[str, Any]:
+        """List the outcomes that the matched patterns describe, without inventing dates."""
         if not matched_patterns:
-            return {"message": "No patterns matched - trajectory uncertain"}
+            return {"message": "No patterns matched", "projected_outcomes": []}
 
-        # Aggregate pattern outcomes
-        all_outcomes = []
-        for pattern_match in matched_patterns:
-            pattern_id = pattern_match.get("pattern_id")
-            pattern = self.pattern_library.get_pattern_by_id(pattern_id)
-            if pattern and pattern.outcomes:
-                all_outcomes.extend(pattern.outcomes)
+        outcomes = []
+        for match in matched_patterns:
+            pattern = self.pattern_library.get_pattern_by_id(match["pattern_id"])
+            outcomes.extend(pattern.outcomes or [])
 
-        # Create timeline
-        timeline = [
-            {"phase": "Current State", "year_offset": 0, "events": ["Pattern preconditions detected"]},
-            {
-                "phase": "Near Term (5 years)",
-                "year_offset": 5,
-                "events": ["Indicators begin manifesting"],
-            },
-            {
-                "phase": "Medium Term (20 years)",
-                "year_offset": 20,
-                "events": ["Pattern progression accelerates"],
-            },
-            {"phase": "Long Term (50 years)", "year_offset": 50, "events": all_outcomes[:5]},
-        ]
-
-        return {"timeline": timeline, "projected_outcomes": list(set(all_outcomes))}
-
-    def _calculate_scenario_confidence(
-        self, matched_patterns: List[Dict[str, Any]], input_indicators: List[Dict[str, Any]]
-    ) -> float:
-        """Calculate confidence score for scenario."""
-        if not matched_patterns:
-            return 0.0
-
-        # Average match scores
-        match_scores = [p.get("match_score", 0) for p in matched_patterns]
-        avg_match = statistics.mean(match_scores) if match_scores else 0
-
-        # Factor in data availability
-        data_factor = min(len(input_indicators) / 10.0, 1.0)  # More indicators = higher confidence
-
-        return (avg_match + data_factor) / 2.0
-
-    def _assess_eschatological_status(
-        self, pending_prophecies: List[Dict], partial_prophecies: List[Dict]
-    ) -> str:
-        """Assess eschatological timeline status."""
-        if len(pending_prophecies) > 3:
-            return "Many prophecies remain unfulfilled - significant prophetic timeline ahead"
-        elif len(partial_prophecies) > 2:
-            return "Multiple prophecies in progressive fulfillment - active prophetic period"
-        elif len(pending_prophecies) == 0 and len(partial_prophecies) == 0:
-            return "All tracked prophecies fulfilled - potential eschatological completion approaching"
-        else:
-            return "Limited prophecies pending - transitional prophetic phase"
-
-    def _categorize_risks(self, pattern_risks: List[Dict[str, Any]]) -> Dict[str, int]:
-        """Categorize risks by type."""
-        categories = {}
-        for risk in pattern_risks:
-            pattern_type = risk.get("pattern_type", "unknown")
-            categories[pattern_type] = categories.get(pattern_type, 0) + 1
-        return categories
-
-    def get_all_scenarios(self) -> List[SimulationScenario]:
-        """Get all simulation scenarios."""
-        return self.db.query(SimulationScenario).order_by(
-            SimulationScenario.created_at.desc()
-        ).all()
-
-    def get_scenario_by_id(self, scenario_id: int) -> Optional[SimulationScenario]:
-        """Get a specific scenario by ID."""
-        return self.db.query(SimulationScenario).filter(
-            SimulationScenario.id == scenario_id
-        ).first()
-
+        return {
+            "message": "Outcomes named in the matched templates. No timing or probability implied.",
+            "projected_outcomes": list(dict.fromkeys(outcomes)),
+        }

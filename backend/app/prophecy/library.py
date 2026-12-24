@@ -7,6 +7,8 @@ from sqlalchemy.orm import Session
 from typing import List, Dict, Optional, Any
 from app.models.prophecy import ProphecyText, ProphecyFulfillment, FulfillmentType
 from app.models.chronology import ChronologyEvent
+from app.chronology.years import years_between
+from app.textmatch import contains_term
 
 
 class ProphecyLibrary:
@@ -292,7 +294,16 @@ class ProphecyLibrary:
 
         Returns:
             Created ProphecyFulfillment instance
+
+        Raises:
+            ValueError: If the event ended before the prophecy was given
         """
+        if self._ended_before(event, prophecy):
+            raise ValueError(
+                f"{event.name} ({event.year_start}) is earlier than "
+                f"{prophecy.reference} ({prophecy.year_declared})"
+            )
+
         fulfillment = ProphecyFulfillment(
             prophecy_id=prophecy.id,
             event_id=event.id,
@@ -306,6 +317,18 @@ class ProphecyLibrary:
         self.db.commit()
         self.db.refresh(fulfillment)
         return fulfillment
+
+    @staticmethod
+    def _ended_before(event: ChronologyEvent, prophecy: ProphecyText) -> bool:
+        """True if even the latest possible date of the event precedes the prophecy."""
+        if prophecy.year_declared is None:
+            return False
+        latest = max(
+            y
+            for y in (event.year_start, event.year_start_max, event.year_end, event.year_end_max)
+            if y is not None
+        )
+        return latest < prophecy.year_declared
 
     def get_fulfillments(
         self, prophecy_id: int, fulfillment_type: Optional[FulfillmentType] = None
@@ -387,10 +410,9 @@ class ProphecyLibrary:
 
         # Calculate years from prophecy to first fulfillment
         years_to_fulfillment = None
-        if events and prophecy.year_declared:
+        if events and prophecy.year_declared is not None:
             first_fulfillment_year = events[0]["year_start"]
-            if first_fulfillment_year:
-                years_to_fulfillment = first_fulfillment_year - prophecy.year_declared
+            years_to_fulfillment = years_between(prophecy.year_declared, first_fulfillment_year)
 
         return {
             "prophecy_id": prophecy_id,
@@ -416,21 +438,26 @@ class ProphecyLibrary:
             List of candidate events
         """
         prophecy = self.get_prophecy_by_id(prophecy_id)
-        if not prophecy or not prophecy.elements:
+        if not prophecy or not isinstance(prophecy.elements, list):
             return []
 
         # Extract keywords from all prophecy elements
         keywords = set()
         for element in prophecy.elements:
             keywords.update(element.get("keywords", []))
+        if not keywords:
+            return []
 
         # Search for events matching keywords in name or description
         candidates = []
         events = self.db.query(ChronologyEvent).all()
 
         for event in events:
-            search_text = f"{event.name} {event.description or ''}".lower()
-            matches = sum(1 for kw in keywords if kw.lower() in search_text)
+            if self._ended_before(event, prophecy):
+                continue
+            search_text = f"{event.name} {event.description or ''}"
+            matched = sorted(kw for kw in keywords if contains_term(search_text, kw))
+            matches = len(matched)
 
             if matches > 0:
                 # Simple confidence: ratio of matched keywords
@@ -441,9 +468,7 @@ class ProphecyLibrary:
                         {
                             "event": event,
                             "confidence": confidence,
-                            "matched_keywords": [
-                                kw for kw in keywords if kw.lower() in search_text
-                            ],
+                            "matched_keywords": matched,
                         }
                     )
 

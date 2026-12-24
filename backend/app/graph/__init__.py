@@ -3,7 +3,7 @@ Neo4j Graph Database Integration
 Manages graph relationships between events, patterns, and prophecies.
 """
 
-from neo4j import GraphDatabase
+from neo4j import READ_ACCESS, GraphDatabase
 from typing import List, Dict, Any, Optional
 import logging
 
@@ -37,6 +37,13 @@ class Neo4jConnection:
         with self.driver.session() as session:
             result = session.run(query, parameters or {})
             return [dict(record) for record in result]
+
+    def execute_read(self, query: str, parameters: Optional[Dict] = None) -> List[Dict]:
+        """Execute a query in a read-only session: the server rejects any write in it."""
+        with self.driver.session(default_access_mode=READ_ACCESS) as session:
+            return session.execute_read(
+                lambda tx: [dict(record) for record in tx.run(query, parameters or {})]
+            )
 
     def execute_write(self, query: str, parameters: Optional[Dict] = None) -> Any:
         """Execute a write transaction."""
@@ -252,7 +259,7 @@ class GraphSync:
             params = {
                 "prophecy_id": fulfillment.prophecy_id,
                 "event_id": fulfillment.event_id,
-                "fulfillment_type": fulfillment.fulfillment_type,
+                "fulfillment_type": fulfillment.fulfillment_type.value,
                 "confidence_score": fulfillment.confidence_score,
                 "elements_fulfilled": str(fulfillment.elements_fulfilled or []),
             }
@@ -289,7 +296,13 @@ class GraphSync:
         return count
 
     def sync_temporal_relationships(self) -> int:
-        """Create PRECEDED_BY relationships between chronologically adjacent events."""
+        """
+        Link each event to the one before it: (later)-[:PRECEDED_BY]->(earlier).
+
+        Existing links are rebuilt, because earlier versions stored them backwards.
+        """
+        self.neo4j.execute_write("MATCH (:Event)-[r:PRECEDED_BY]->(:Event) DELETE r")
+
         query = """
         MATCH (e1:Event)
         MATCH (e2:Event)
@@ -298,9 +311,10 @@ class GraphSync:
         ORDER BY year_diff
         WITH e1, collect(e2)[0] AS next_event
         WHERE next_event IS NOT NULL
-        MERGE (e1)-[r:PRECEDED_BY {
+        MERGE (next_event)-[r:PRECEDED_BY {
             years_between: next_event.year - e1.year
-        }]->(next_event)
+                - CASE WHEN e1.year < 0 AND next_event.year > 0 THEN 1 ELSE 0 END
+        }]->(e1)
         """
 
         self.neo4j.execute_write(query)
@@ -340,7 +354,7 @@ class GraphAnalyzer:
     def find_event_chains(self, min_length: int = 3) -> List[Dict]:
         """Find chains of connected events."""
         query = f"""
-        MATCH path = (e1:Event)-[:PRECEDED_BY*{min_length}..10]->(e2:Event)
+        MATCH path = (e1:Event)<-[:PRECEDED_BY*{min_length}..10]-(e2:Event)
         RETURN [node in nodes(path) | {{
             id: node.id,
             name: node.name,

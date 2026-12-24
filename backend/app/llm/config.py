@@ -7,6 +7,8 @@ from pydantic_settings import BaseSettings
 from pathlib import Path
 import os
 
+from app.config import ENV_FILES
+
 
 def get_default_model_path() -> str:
     """Get the absolute path to the models directory"""
@@ -30,8 +32,9 @@ class LLMConfig(BaseSettings):
     model_config = ConfigDict(
         protected_namespaces=(),
         env_prefix="LLM_",
-        env_file=".env",
-        case_sensitive=False
+        env_file=ENV_FILES,
+        case_sensitive=False,
+        extra="ignore"
     )
     
     model_name: str = Field(default="lfm2-1.2b-rag", description="Model identifier")
@@ -57,8 +60,9 @@ class TrainingConfig(BaseSettings):
     """Training dataset configuration with environment variable support"""
     model_config = ConfigDict(
         env_prefix="LLM_TRAINING_",
-        env_file=".env",
-        case_sensitive=False
+        env_file=ENV_FILES,
+        case_sensitive=False,
+        extra="ignore"
     )
     
     # Biblical corpus sources

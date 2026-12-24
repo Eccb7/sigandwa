@@ -4,11 +4,14 @@ Seed major biblical prophecies into the database
 Focus on Daniel's time prophecies and their fulfillments
 """
 
+import re
 import sys
 from pathlib import Path
 
 # Add backend to path
-sys.path.insert(0, str(Path(__file__).parent / "backend"))
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(PROJECT_ROOT))
+sys.path.insert(0, str(PROJECT_ROOT / "backend"))
 
 from sqlalchemy.orm import Session
 from app.database import SessionLocal
@@ -194,7 +197,7 @@ PROPHECY_FULFILLMENTS = [
     },
     {
         "prophecy_reference": "Daniel 2:31-45",
-        "event_search": "Babylon.*fell\|Cyrus.*conquered",
+        "event_search": "Babylon.*fell|Cyrus.*conquered",
         "event_year": -539,
         "fulfillment_type": "complete",
         "confidence": 1.0,
@@ -202,7 +205,7 @@ PROPHECY_FULFILLMENTS = [
     },
     {
         "prophecy_reference": "Daniel 2:31-45",
-        "event_search": "Alexander.*Persia\|Greece.*conquered",
+        "event_search": "Alexander.*Persia|Greece.*conquered",
         "event_year": -331,
         "fulfillment_type": "complete",
         "confidence": 1.0,
@@ -210,7 +213,7 @@ PROPHECY_FULFILLMENTS = [
     },
     {
         "prophecy_reference": "Daniel 2:31-45",
-        "event_search": "Rome.*Greece\|Pydna",
+        "event_search": "Rome.*Greece|Pydna",
         "event_year": -168,
         "fulfillment_type": "complete",
         "confidence": 0.95,
@@ -218,7 +221,7 @@ PROPHECY_FULFILLMENTS = [
     },
     {
         "prophecy_reference": "Daniel 7:23-25",
-        "event_search": "Ostrogoths.*defeated\|538",
+        "event_search": "Ostrogoths.*defeated|538",
         "event_year": 538,
         "fulfillment_type": "complete",
         "confidence": 0.90,
@@ -226,7 +229,7 @@ PROPHECY_FULFILLMENTS = [
     },
     {
         "prophecy_reference": "Daniel 7:23-25",
-        "event_search": "Pope.*captured\|1798\|Berthier",
+        "event_search": "Pope.*captured|1798|Berthier",
         "event_year": 1798,
         "fulfillment_type": "complete",
         "confidence": 0.95,
@@ -288,8 +291,7 @@ def seed_prophecies():
                 print(f"⚠️  Prophecy not found: {fulfill_data['prophecy_reference']}")
                 continue
             
-            # Find matching event(s)
-            # Try to find event by year and name pattern
+            # The event must match both the year and the search pattern
             events = db.query(ChronologyEvent).filter(
                 ChronologyEvent.year_start == fulfill_data["event_year"]
             ).all()
@@ -298,9 +300,13 @@ def seed_prophecies():
                 print(f"⚠️  No event found for year {fulfill_data['event_year']}")
                 continue
             
-            # For now, link to first matching event
-            # In production, would use more sophisticated matching
-            event = events[0]
+            pattern = re.compile(fulfill_data["event_search"], re.IGNORECASE | re.DOTALL)
+            event = next(
+                (e for e in events if pattern.search(f"{e.name} {e.description or ''}")), None
+            )
+            if event is None:
+                print(f"⚠️  No event in {fulfill_data['event_year']} matches '{fulfill_data['event_search']}'")
+                continue
             
             # Check if fulfillment already exists
             existing_fulfillment = db.query(ProphecyFulfillment).filter(

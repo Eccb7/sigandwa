@@ -5,7 +5,7 @@ Handles prophecy-fulfillment mapping operations.
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
-from typing import List, Optional
+from typing import List, Optional, Union
 
 from app.database import get_db
 from app.prophecy.library import ProphecyLibrary
@@ -30,7 +30,7 @@ class ProphecyResponse(BaseModel):
     year_declared: Optional[int] = None
     prophecy_type: Optional[str] = None
     scope: Optional[str] = None
-    elements: Optional[List[dict]] = None
+    elements: Optional[Union[List[dict], dict]] = None
 
     class Config:
         from_attributes = True
@@ -318,14 +318,17 @@ def link_fulfillment(
             detail=f"Invalid fulfillment type. Valid types: {[ft.value for ft in FulfillmentType]}",
         )
 
-    fulfillment = library.link_fulfillment(
-        prophecy=prophecy,
-        event=event,
-        fulfillment_type=ft_enum,
-        confidence_score=confidence_score,
-        explanation=explanation,
-        elements_fulfilled=elements,
-    )
+    try:
+        fulfillment = library.link_fulfillment(
+            prophecy=prophecy,
+            event=event,
+            fulfillment_type=ft_enum,
+            confidence_score=confidence_score,
+            explanation=explanation,
+            elements_fulfilled=elements,
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
     return FulfillmentResponse(
         id=fulfillment.id,

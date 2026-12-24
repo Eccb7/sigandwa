@@ -111,16 +111,14 @@ else
     echo "Starting backend..."
     cd backend
     
-    # Use venv from parent directory
-    if [ ! -d "../venv" ]; then
-        echo "Creating virtual environment..."
-        cd ..
-        python3 -m venv venv
-        cd backend
+    # setup.sh creates backend/venv
+    if [ ! -d "venv" ]; then
+        echo -e "${RED}✗${NC} backend/venv not found. Run ./setup.sh first."
+        exit 1
     fi
     
-    cd ..
     source venv/bin/activate
+    cd ..
     
     # Ensure logs directory exists
     mkdir -p logs
@@ -205,13 +203,5 @@ echo "  • Frontend: tail -f logs/frontend.log"
 echo ""
 echo "Stop System:"
 echo "  • ./stop_system.sh"
-echo ""
-echo "System Components:"
-echo "  Phase 1: ✅ Database & Chronology (96 events)"
-echo "  Phase 2: ✅ Pattern Recognition (6 patterns)"
-echo "  Phase 3: ✅ Prophecy-Fulfillment (6 prophecies)"
-echo "  Phase 4: ✅ Simulation Engine (25 indicators)"
-echo "  Phase 5: ✅ Graph Analysis (108 nodes, 107 relationships)"
-echo "  Phase 6: 🔄 Frontend Dashboard (In Progress)"
 echo ""
 echo "═══════════════════════════════════════════════════════════════"

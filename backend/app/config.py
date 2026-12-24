@@ -3,14 +3,22 @@ Application configuration management.
 Loads settings from environment variables with validation.
 """
 
+from pathlib import Path
+from typing import List, Optional
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
-from typing import List
+
+BACKEND_DIR = Path(__file__).resolve().parent.parent
+PROJECT_ROOT = BACKEND_DIR.parent
+# Absolute paths, so settings do not depend on the directory a command runs from.
+# The later file wins.
+ENV_FILES = (str(PROJECT_ROOT / ".env"), str(BACKEND_DIR / ".env"))
 
 
 class Settings(BaseSettings):
     """Application settings loaded from environment variables."""
 
-    model_config = SettingsConfigDict(env_file=".env", case_sensitive=True)
+    model_config = SettingsConfigDict(env_file=ENV_FILES, case_sensitive=True, extra="ignore")
 
     # Database - PostgreSQL
     POSTGRES_HOST: str = "localhost"
@@ -32,6 +40,8 @@ class Settings(BaseSettings):
     # Security
     SECRET_KEY: str = "dev-secret-key-change-in-production"
     ALGORITHM: str = "HS256"
+    # Required in the X-Admin-Key header by admin endpoints. Unset means they are disabled.
+    ADMIN_API_KEY: Optional[str] = None
 
     # CORS
     ALLOWED_ORIGINS: List[str] = [

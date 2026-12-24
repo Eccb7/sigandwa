@@ -3,16 +3,40 @@ Graph Analysis API Endpoints
 Provides Neo4j graph query capabilities for relationship analysis.
 """
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+import secrets
+
+from fastapi import APIRouter, Depends, Header, HTTPException, Query
 from sqlalchemy.orm import Session
 from typing import List, Optional, Dict, Any
+from neo4j.exceptions import ServiceUnavailable
 from pydantic import BaseModel
 
 from app.database import get_db
 from app.config import settings
 from app.graph import Neo4jConnection, GraphSync, GraphAnalyzer
+from app.models.chronology import EventPattern
+from app.models.prophecy import ProphecyFulfillment
 
 router = APIRouter()
+
+
+def require_admin(x_admin_key: Optional[str] = Header(None)) -> None:
+    """Allow the request only with the configured admin key. No key configured: refuse."""
+    if not settings.ADMIN_API_KEY:
+        raise HTTPException(status_code=403, detail="Disabled: ADMIN_API_KEY is not set")
+    if not x_admin_key or not secrets.compare_digest(
+        x_admin_key.encode(), settings.ADMIN_API_KEY.encode()
+    ):
+        raise HTTPException(status_code=401, detail="Invalid or missing X-Admin-Key header")
+
+
+def graph_error(action: str, error: Exception) -> HTTPException:
+    """503 if Neo4j cannot be reached, otherwise 500."""
+    if isinstance(error, HTTPException):
+        return error
+    if isinstance(error, ServiceUnavailable):
+        return HTTPException(status_code=503, detail=f"{action}: Neo4j is not running")
+    return HTTPException(status_code=500, detail=f"{action}: {error}")
 
 
 # Global Neo4j connection (initialized on first use)
@@ -53,6 +77,13 @@ class GraphStatsResponse(BaseModel):
     total_actors: int
     total_relationships: int
     avg_connections_per_event: float
+
+
+class GraphLinksResponse(BaseModel):
+    """Recorded links, as ID pairs."""
+
+    pattern_links: List[Dict[str, int]]
+    prophecy_links: List[Dict[str, int]]
 
 
 class EventChainResponse(BaseModel):
@@ -135,7 +166,7 @@ def sync_graph(db: Session = Depends(get_db)):
             message=f"Successfully synced {sum(synced.values())} items to Neo4j graph",
         )
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Graph sync failed: {str(e)}")
+        raise graph_error("Graph sync failed", e)
 
 
 @router.get("/stats", response_model=GraphStatsResponse)
@@ -149,9 +180,26 @@ def get_graph_stats():
 
         return GraphStatsResponse(**stats)
     except Exception as e:
-        raise HTTPException(
-            status_code=500, detail=f"Failed to retrieve graph stats: {str(e)}"
-        )
+        raise graph_error("Failed to retrieve graph stats", e)
+
+
+@router.get("/links", response_model=GraphLinksResponse)
+def get_links(db: Session = Depends(get_db)):
+    """
+    Recorded links between events, patterns and prophecies.
+
+    Read from PostgreSQL, so it works without Neo4j.
+    """
+    return {
+        "pattern_links": [
+            {"event_id": link.event_id, "pattern_id": link.pattern_id}
+            for link in db.query(EventPattern)
+        ],
+        "prophecy_links": [
+            {"event_id": link.event_id, "prophecy_id": link.prophecy_id}
+            for link in db.query(ProphecyFulfillment)
+        ],
+    }
 
 
 @router.get("/event-chains", response_model=List[EventChainResponse])
@@ -172,9 +220,7 @@ def get_event_chains(
 
         return [EventChainResponse(**chain) for chain in chains]
     except Exception as e:
-        raise HTTPException(
-            status_code=500, detail=f"Failed to find event chains: {str(e)}"
-        )
+        raise graph_error("Failed to find event chains", e)
 
 
 @router.get("/pattern-clusters", response_model=List[PatternClusterResponse])
@@ -194,9 +240,7 @@ def get_pattern_clusters():
 
         return [PatternClusterResponse(**cluster) for cluster in clusters]
     except Exception as e:
-        raise HTTPException(
-            status_code=500, detail=f"Failed to find pattern clusters: {str(e)}"
-        )
+        raise graph_error("Failed to find pattern clusters", e)
 
 
 @router.get("/prophecy-networks")
@@ -215,9 +259,7 @@ def get_prophecy_networks():
 
         return {"total_connections": len(networks), "connections": networks}
     except Exception as e:
-        raise HTTPException(
-            status_code=500, detail=f"Failed to find prophecy networks: {str(e)}"
-        )
+        raise graph_error("Failed to find prophecy networks", e)
 
 
 @router.get("/influential-events", response_model=List[InfluentialEventResponse])
@@ -238,9 +280,7 @@ def get_influential_events(
 
         return [InfluentialEventResponse(**event) for event in events]
     except Exception as e:
-        raise HTTPException(
-            status_code=500, detail=f"Failed to find influential events: {str(e)}"
-        )
+        raise graph_error("Failed to find influential events", e)
 
 
 @router.get("/pattern-evolution/{pattern_id}")
@@ -263,9 +303,7 @@ def get_pattern_evolution(pattern_id: int):
             "chronological_instances": evolution,
         }
     except Exception as e:
-        raise HTTPException(
-            status_code=500, detail=f"Failed to trace pattern evolution: {str(e)}"
-        )
+        raise graph_error("Failed to trace pattern evolution", e)
 
 
 @router.get("/shortest-path", response_model=PathResponse)
@@ -295,12 +333,10 @@ def get_shortest_path(
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(
-            status_code=500, detail=f"Failed to find shortest path: {str(e)}"
-        )
+        raise graph_error("Failed to find shortest path", e)
 
 
-@router.post("/query")
+@router.post("/query", dependencies=[Depends(require_admin)])
 def execute_custom_query(
     query: str = Query(..., description="Cypher query to execute"),
     parameters: Optional[Dict[str, Any]] = None,
@@ -308,30 +344,20 @@ def execute_custom_query(
     """
     Execute a custom Cypher query (Advanced users only).
 
-    Allows direct Neo4j Cypher queries for complex analysis.
-    Use with caution - only read-only queries are recommended.
+    Requires the X-Admin-Key header. Runs in a read-only session, so writes fail.
     """
     try:
-        # Security: Only allow queries starting with MATCH or RETURN
-        if not query.strip().upper().startswith(("MATCH", "RETURN", "CALL")):
-            raise HTTPException(
-                status_code=400,
-                detail="Only MATCH, RETURN, and CALL queries are allowed",
-            )
-
         neo4j = get_neo4j()
-        results = neo4j.execute_query(query, parameters)
+        results = neo4j.execute_read(query, parameters)
 
         return {"query": query, "result_count": len(results), "results": results}
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(
-            status_code=500, detail=f"Query execution failed: {str(e)}"
-        )
+        raise graph_error("Query execution failed", e)
 
 
-@router.delete("/reset")
+@router.delete("/reset", dependencies=[Depends(require_admin)])
 def reset_graph():
     """
     Delete all nodes and relationships from Neo4j.
@@ -350,6 +376,4 @@ def reset_graph():
             "message": "Graph database cleared. Use /sync to repopulate.",
         }
     except Exception as e:
-        raise HTTPException(
-            status_code=500, detail=f"Failed to reset graph: {str(e)}"
-        )
+        raise graph_error("Failed to reset graph", e)

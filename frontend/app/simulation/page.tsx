@@ -16,10 +16,10 @@ import {
   ChevronLeft,
   ChevronRight,
   Maximize2,
-  Target,
   BarChart3
 } from 'lucide-react';
 import { useState, useMemo } from 'react';
+import type { RiskAssessment } from '@/lib/types';
 
 // Category Icons
 function getCategoryIcon(category: string) {
@@ -43,15 +43,6 @@ function formatLargeNumber(num: number): string {
   return num.toFixed(1);
 }
 
-// Severity color based on value
-function getSeverityColor(value: number, maxValue: number = 10): string {
-  const ratio = value / maxValue;
-  if (ratio >= 0.8) return 'text-red-600 bg-red-100 border-red-300';
-  if (ratio >= 0.6) return 'text-orange-600 bg-orange-100 border-orange-300';
-  if (ratio >= 0.4) return 'text-yellow-600 bg-yellow-100 border-yellow-300';
-  return 'text-green-600 bg-green-100 border-green-300';
-}
-
 interface SlideIndicatorProps {
   indicator: any;
   isExpanded?: boolean;
@@ -60,13 +51,13 @@ interface SlideIndicatorProps {
 function SlideIndicator({ indicator, isExpanded = false }: SlideIndicatorProps) {
   const Icon = getCategoryIcon(indicator.name.includes('Christian') || indicator.name.includes('Religious') || indicator.name.includes('Secularization') || indicator.name.includes('Apostasy') || indicator.name.includes('Prophetic') ? 'religious' : 'social');
   const formattedValue = indicator.value >= 100 ? formatLargeNumber(indicator.value) : indicator.value.toFixed(2);
-  const severityClass = indicator.value <= 10 ? getSeverityColor(indicator.value, 10) : 'text-slate-700 bg-slate-100 border-slate-300';
+  const outOfTen = indicator.extra_data?.scale_max === 10;
 
   return (
     <div className={`bg-white rounded-xl border-2 shadow-lg transition-all duration-300 ${isExpanded ? 'p-8' : 'p-6'} hover:shadow-2xl`}>
       <div className="flex items-start justify-between mb-4">
         <div className="flex items-center gap-4">
-          <div className={`p-4 rounded-xl ${severityClass}`}>
+          <div className="p-4 rounded-xl text-slate-700 bg-slate-100">
             <Icon className="w-8 h-8" />
           </div>
           <div>
@@ -82,7 +73,7 @@ function SlideIndicator({ indicator, isExpanded = false }: SlideIndicatorProps) 
         <span className={`font-bold ${isExpanded ? 'text-5xl' : 'text-4xl'} text-slate-900`}>
           {formattedValue}
         </span>
-        {indicator.value <= 10 && (
+        {outOfTen && (
           <span className="text-lg text-slate-500">/ 10</span>
         )}
       </div>
@@ -92,11 +83,7 @@ function SlideIndicator({ indicator, isExpanded = false }: SlideIndicatorProps) 
           <BarChart3 className="w-4 h-4" />
           {new Date(indicator.timestamp).toLocaleDateString()}
         </span>
-        {indicator.value <= 10 && (
-          <span className={`px-3 py-1 rounded-full font-semibold text-xs ${severityClass}`}>
-            {indicator.value >= 8 ? 'CRITICAL' : indicator.value >= 6 ? 'HIGH' : indicator.value >= 4 ? 'MODERATE' : 'LOW'}
-          </span>
-        )}
+        {indicator.data_source && <span>Named source: {indicator.data_source}</span>}
       </div>
     </div>
   );
@@ -110,9 +97,6 @@ interface CategorySlideProps {
 
 function CategorySlide({ category, indicators, onIndicatorClick }: CategorySlideProps) {
   const Icon = getCategoryIcon(category);
-  const avgValue = indicators.reduce((sum, ind) => sum + (ind.value <= 10 ? ind.value : 0), 0) / indicators.filter(ind => ind.value <= 10).length;
-  const severity = avgValue >= 7 ? 'CRITICAL' : avgValue >= 5 ? 'HIGH' : avgValue >= 3 ? 'MODERATE' : 'LOW';
-  const severityColor = avgValue >= 7 ? 'bg-red-600' : avgValue >= 5 ? 'bg-orange-600' : avgValue >= 3 ? 'bg-yellow-600' : 'bg-green-600';
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100 p-8">
@@ -120,7 +104,7 @@ function CategorySlide({ category, indicators, onIndicatorClick }: CategorySlide
       <div className="max-w-7xl mx-auto mb-12">
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-6">
-            <div className={`p-6 rounded-2xl ${severityColor} shadow-2xl`}>
+            <div className="p-6 rounded-2xl bg-slate-700 shadow-2xl">
               <Icon className="w-16 h-16 text-white" />
             </div>
             <div>
@@ -128,13 +112,9 @@ function CategorySlide({ category, indicators, onIndicatorClick }: CategorySlide
                 {category} Indicators
               </h1>
               <p className="text-xl text-slate-600">
-                {indicators.length} key metrics &bull; Average Severity: {severity}
+                {indicators.length} readings, entered by hand and not yet checked against their sources
               </p>
             </div>
-          </div>
-          <div className={`px-8 py-4 rounded-2xl ${severityColor} text-white shadow-xl`}>
-            <div className="text-sm font-semibold uppercase tracking-wider mb-1">Avg Score</div>
-            <div className="text-4xl font-bold">{avgValue.toFixed(1)}</div>
           </div>
         </div>
       </div>
@@ -151,84 +131,51 @@ function CategorySlide({ category, indicators, onIndicatorClick }: CategorySlide
   );
 }
 
-function RiskAssessmentSlide({ riskData }: { riskData: any }) {
-  const riskLevel = riskData.risk_level.toUpperCase();
-  const riskScore = (riskData.overall_risk_score * 100).toFixed(1);
-  const riskColor = riskLevel === 'CRITICAL' ? 'bg-red-600' : riskLevel === 'HIGH' ? 'bg-orange-600' : riskLevel === 'MODERATE' ? 'bg-yellow-600' : 'bg-green-600';
-  
+const label = (condition: string) => condition.replace(/_/g, ' ');
+
+function RiskAssessmentSlide({ riskData }: { riskData: RiskAssessment }) {
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-900 via-indigo-900 to-slate-900 p-8">
       <div className="max-w-7xl mx-auto">
-        {/* Main Risk Display */}
-        <div className="text-center mb-16">
-          <h1 className="text-6xl font-bold text-white mb-8">
-            Civilizational Risk Assessment
-          </h1>
-          <div className={`inline-block px-16 py-12 rounded-3xl ${riskColor} shadow-2xl`}>
-            <div className="text-3xl font-bold text-white uppercase tracking-wider mb-4">
-              {riskLevel} RISK
-            </div>
-            <div className="text-8xl font-bold text-white mb-4">
-              {riskScore}%
-            </div>
-            <div className="text-xl text-white opacity-90">
-              Overall Risk Score
-            </div>
-          </div>
+        <div className="text-center mb-12">
+          <h1 className="text-5xl font-bold text-white mb-6">Patterns and Current Indicators</h1>
+          <p className="text-lg text-white/80 max-w-3xl mx-auto">{riskData.message}</p>
         </div>
 
-        {/* Top Pattern Risks */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
-          {riskData.top_risks.slice(0, 3).map((risk: any, idx: number) => (
-            <div key={idx} className="bg-white/10 backdrop-blur-lg rounded-2xl p-8 border-2 border-white/20">
-              <div className="flex items-center justify-between mb-6">
-                <AlertTriangle className="w-12 h-12 text-yellow-400" />
-                <span className="text-5xl font-bold text-white opacity-50">
-                  #{idx + 1}
-                </span>
-              </div>
-              <h3 className="text-2xl font-bold text-white mb-4">
-                {risk.pattern_name}
-              </h3>
-              <div className="space-y-3">
-                <div className="flex justify-between items-center">
-                  <span className="text-white/70">Match Score</span>
-                  <span className="text-2xl font-bold text-white">{(risk.match_score * 100).toFixed(0)}%</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-white/70">Weighted Risk</span>
-                  <span className="text-2xl font-bold text-yellow-400">{(risk.weighted_risk * 100).toFixed(0)}%</span>
-                </div>
-              </div>
-              <div className="mt-6">
-                <div className="text-white/70 text-sm mb-2">Matched Preconditions:</div>
-                <div className="flex flex-wrap gap-2">
-                  {risk.matched_preconditions.map((cond: string, i: number) => (
-                    <span key={i} className="bg-yellow-500/20 text-yellow-200 px-3 py-1 rounded-full text-xs font-medium border border-yellow-500/30">
-                      {cond.replace(/_/g, ' ')}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+          {riskData.top_risks.map((match) => (
+            <div key={match.pattern_id} className="bg-white/10 rounded-2xl p-8 border-2 border-white/20">
+              <h3 className="text-2xl font-bold text-white mb-2">{match.pattern_name}</h3>
+              <p className="text-white/70 mb-6">
+                {match.evidence.length} of {match.total_preconditions} preconditions measured
+              </p>
+              <ul className="space-y-3">
+                {match.evidence.map((item) => (
+                  <li key={item.precondition} className="flex justify-between gap-4 text-white">
+                    <span>
+                      <span className="capitalize">{label(item.precondition)}</span>
+                      <span className="block text-sm text-white/60">
+                        from {Object.keys(item.indicators).join(', ')}
+                      </span>
                     </span>
-                  ))}
-                </div>
-              </div>
+                    <span className="font-bold">{Math.round(item.strength * 100)}% of scale</span>
+                  </li>
+                ))}
+              </ul>
+              {match.unmeasured_preconditions.length > 0 && (
+                <p className="mt-4 text-sm text-white/60">
+                  Not measured: {match.unmeasured_preconditions.map(label).join(', ')}
+                </p>
+              )}
             </div>
           ))}
         </div>
 
-        {/* Stats */}
-        <div className="grid grid-cols-3 gap-6">
-          <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-6 border border-white/20 text-center">
-            <div className="text-4xl font-bold text-white mb-2">{riskData.total_patterns_assessed}</div>
-            <div className="text-white/70">Patterns Assessed</div>
+        {riskData.patterns_not_measurable.length > 0 && (
+          <div className="bg-white/10 rounded-2xl p-6 border border-white/20 text-white/80">
+            No current indicator measures these patterns: {riskData.patterns_not_measurable.join('; ')}
           </div>
-          <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-6 border border-white/20 text-center">
-            <div className="text-4xl font-bold text-white mb-2">{riskData.patterns_with_matches}</div>
-            <div className="text-white/70">Patterns with Matches</div>
-          </div>
-          <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-6 border border-white/20 text-center">
-            <div className="text-4xl font-bold text-white mb-2">{riskData.top_risks.length}</div>
-            <div className="text-white/70">High Risk Patterns</div>
-          </div>
-        </div>
+        )}
       </div>
     </div>
   );
@@ -373,7 +320,7 @@ export default function SimulationPage() {
       <div className="fixed top-8 right-8 z-40">
         <div className="bg-slate-900/90 backdrop-blur-lg rounded-xl px-6 py-3 shadow-xl border border-slate-700">
           <div className="text-white text-sm font-medium">
-            {currentSlide === 0 ? 'Risk Assessment' : categorizedIndicators[currentSlide - 1]?.category.toUpperCase()}
+            {currentSlide === 0 ? 'Patterns' : categorizedIndicators[currentSlide - 1]?.category.toUpperCase()}
           </div>
         </div>
       </div>

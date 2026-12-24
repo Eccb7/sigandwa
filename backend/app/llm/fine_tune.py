@@ -8,7 +8,7 @@ from typing import List, Dict
 from sqlalchemy.orm import Session
 from ..database import SessionLocal
 from ..models.chronology import ChronologyEvent
-from ..models.prophecy import Prophecy
+from ..models.prophecy import ProphecyText
 from .config import TrainingConfig
 
 
@@ -60,13 +60,13 @@ def prepare_training_data() -> List[Dict]:
         
         # 2. Prophecy interpretations
         print("🔮 Loading prophecies...")
-        prophecies = db.query(Prophecy).all()
+        prophecies = db.query(ProphecyText).all()
         
         for prophecy in prophecies:
             training_data.append({
-                "instruction": f"Interpret the prophecy: {prophecy.description}",
-                "input": f"Biblical reference: {prophecy.biblical_reference}",
-                "output": prophecy.interpretation or prophecy.description
+                "instruction": f"Interpret the prophecy: {prophecy.reference}",
+                "input": f"Biblical reference: {prophecy.reference}",
+                "output": prophecy.text
             })
         
         print(f"✅ Total training examples: {len(training_data)}")

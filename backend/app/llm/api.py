@@ -1,6 +1,8 @@
 """
 LLM API Endpoints
 """
+import os
+
 from fastapi import APIRouter, HTTPException, BackgroundTasks, Depends
 from pydantic import BaseModel
 from typing import Optional, List, Dict
@@ -14,6 +16,7 @@ from .prompt_templates import (
     get_chronology_question_prompt,
     get_pattern_analysis_prompt
 )
+from .retrieval import find_relevant_events
 from ..database import get_db
 
 router = APIRouter(prefix="/api/v1/llm", tags=["LLM"])
@@ -63,30 +66,13 @@ class ChronologyQuestionRequest(BaseModel):
 async def chat(request: ChatRequest, db: Optional[Session] = Depends(get_db)):
     """General chat interface with Biblical knowledge + RAG"""
     try:
-        from ..models.chronology import ChronologyEvent
-        from sqlalchemy import or_, func
-        
         manager = get_model_manager()
         
         # RAG: Search database for relevant context (optional - graceful fallback)
         relevant_context = ""
         if db:
             try:
-                keywords = request.message.lower().split()
-                
-                # Search for relevant events
-                query = db.query(ChronologyEvent)
-                for keyword in keywords[:5]:
-                    if len(keyword) > 3:  # Skip short words
-                        query = query.filter(
-                            or_(
-                                func.lower(ChronologyEvent.name).contains(keyword),
-                                func.lower(ChronologyEvent.description).contains(keyword),
-                                func.lower(ChronologyEvent.biblical_source).contains(keyword)
-                            )
-                        )
-                
-                relevant_events = query.limit(5).all()
+                relevant_events = find_relevant_events(db, request.message)
                 
                 # Build context from relevant events
                 if relevant_events:
@@ -180,23 +166,7 @@ async def interpret_prophecy(request: ProphecyInterpretationRequest):
 @router.post("/ask-chronology")
 async def ask_chronology(request: ChronologyQuestionRequest, db: Session = Depends(get_db)):
     """Ask a question about Biblical chronology"""
-    from ..models.chronology import ChronologyEvent
-    from sqlalchemy import or_, func
-    
-    # Search for relevant events (simple keyword matching)
-    keywords = request.question.lower().split()
-    query = db.query(ChronologyEvent)
-    
-    # Build filter for keywords
-    filters = []
-    for keyword in keywords[:5]:  # Limit to 5 keywords
-        filters.append(func.lower(ChronologyEvent.name).contains(keyword))
-        filters.append(func.lower(ChronologyEvent.description).contains(keyword))
-    
-    if filters:
-        query = query.filter(or_(*filters))
-    
-    relevant_events = query.limit(request.max_events).all()
+    relevant_events = find_relevant_events(db, request.question, limit=request.max_events)
     
     events_data = [{
         "name": e.name,
@@ -252,6 +222,3 @@ async def reload_model(background_tasks: BackgroundTasks):
     background_tasks.add_task(load_in_background)
     
     return {"message": "Model reload initiated in background"}
-
-
-import os

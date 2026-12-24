@@ -12,7 +12,19 @@ import enum
 from app.database import Base
 
 
-class EventType(str, enum.Enum):
+class CaseInsensitiveEnum(str, enum.Enum):
+    """String enum that accepts names or values in any case ("EXILE" or "exile")."""
+
+    @classmethod
+    def _missing_(cls, value):
+        if isinstance(value, str):
+            for member in cls:
+                if value.lower() == member.value:
+                    return member
+        return None
+
+
+class EventType(CaseInsensitiveEnum):
     """
     Event classification based on primary domain of impact.
     Multiple types may apply; primary is recorded here.
@@ -27,7 +39,7 @@ class EventType(str, enum.Enum):
     PROPHETIC = "prophetic"  # Prophetic declarations
 
 
-class ChronologyEra(str, enum.Enum):
+class ChronologyEra(CaseInsensitiveEnum):
     """
     Major chronological divisions in Biblical-historical timeline.
     """

@@ -7,7 +7,7 @@ A platform for analyzing civilizational patterns through Biblical chronology and
 - Uses Biblical historical record and prophetic texts as primary dataset
 - Treats Biblical chronology as continuous, authoritative timeline (Creation → Present)
 - Identifies recurring civilizational, geopolitical, and institutional patterns
-- Simulates conditional future trajectories without date-setting or speculation
+- Compares current indicators with those patterns, without forecasting
 
 ## Core Principles
 
@@ -55,7 +55,8 @@ git clone git@github.com:Eccb7/sigandwa.git
 cd sigandwa
 
 # Start databases
-docker-compose up -d
+cp .env.example .env
+docker compose up -d
 
 # Setup backend
 cd backend
@@ -63,8 +64,9 @@ python -m venv venv
 source venv/bin/activate  # On Windows: venv\Scripts\activate
 pip install -r requirements.txt
 
-# Run migrations
+# Create the tables and load the core data
 alembic upgrade head
+python ../data/seed/seed_db.py
 
 # Start API server
 uvicorn app.main:app --reload
@@ -84,61 +86,34 @@ Once running, visit:
 
 ## Project Status
 
-**Phase 1: Foundation & Chronology Engine** (✅ Complete)
-- ✅ Project structure and infrastructure
-- ✅ PostgreSQL + Neo4j database schemas
-- ✅ Chronology Engine with uncertainty handling
-- ✅ FastAPI with documented endpoints
-- ✅ Biblical timeline (96 events, Creation → Present)
-- ✅ Alembic migrations
-- ✅ Comprehensive documentation
-- ✅ Testing framework
-- ✅ Setup automation
+Sigandwa is an early prototype. It stores and displays a timeline, patterns and prophecy links.
+It does **not** forecast anything, and none of its patterns has been tested against history.
 
-**Phase 2: Pattern Recognition & Analytics** (✅ Complete)
-- ✅ Pattern library implementation (6 biblical patterns)
-- ✅ Historical analog matching
-- ✅ Event correlation analysis
-- ✅ Pattern detection and linking (5 instances)
-- ✅ Pattern analysis API endpoints
+| Part | State |
+|---|---|
+| Timeline | Works. 96 core events; `scripts/import_ussher_data.py` adds 7,302 more from Ussher (up to AD 73), extracted automatically and not proofread |
+| Patterns | 6 templates, 13 linked events. Links are editorial judgements |
+| Prophecies | 6 prophecies, 12 links. Confidence figures are an editor's ratings, not calculations |
+| Simulation | Shows how far current indicators match each template, and what is unmeasured. Gives no risk score, likelihood or confidence |
+| World indicators | 25 readings entered by hand, not checked against the sources they name |
+| Graph (Neo4j) | Works from the PostgreSQL data. Not covered by automated tests |
+| Chat | Runs a small local model with timeline search. Answers can be wrong |
+| Access control | None, except the raw graph query and graph reset, which need `ADMIN_API_KEY`. Do not expose the API to the internet |
 
-**Phase 3: Prophecy-Fulfillment Mapping** (✅ Complete)
-- ✅ Prophecy text ingestion (6 core prophecies)
-- ✅ Fulfillment type classification
-- ✅ Confidence scoring (95-98%)
-- ✅ Multi-era fulfillment tracking (7 fulfillments)
-- ✅ Prophecy analysis API endpoints
+The `docs/PHASE_*` files are development logs from earlier versions and claim more than this.
 
-**Phase 4: Simulation & Projection Engine** (✅ Complete)
-- ✅ Conditional trajectory modeling
-- ✅ Risk vector calculation (25 world indicators)
-- ✅ Historical analog weighting
-- ✅ Scenario generation
-- ✅ Precondition detection
-- ✅ Prophetic timeline analysis
+### Dates
 
-**Phase 5: Graph Analysis & Network Visualization** (✅ Complete)
-- ✅ Neo4j integration module (470 lines)
-- ✅ Graph synchronization engine
-- ✅ Network analysis algorithms (11 endpoints)
-- ✅ Event chain discovery
-- ✅ Pattern evolution tracking
-- ✅ Prophecy network mapping
-- ✅ Shortest path analysis
-- ✅ Custom Cypher query support
+Years are negative for BC. There is no year 0, so use `app.chronology.years` for arithmetic
+(457 BC to AD 27 is 483 years, not 484). The core timeline mixes Ussher's dates with modern ones:
+for example it puts the fall of Jerusalem in 586 BC, where Ussher has 588 BC.
 
-**Phase 6: Frontend Application & Dashboard** (✅ Complete)
-- ✅ Next.js 14 application setup (472 packages)
-- ✅ Complete API integration layer (43 endpoints)
-- ✅ TypeScript type system (150+ lines)
-- ✅ Responsive navigation (desktop + mobile)
-- ✅ Dashboard with statistics and risk assessment
-- ✅ Timeline visualization (96 events)
-- ✅ Pattern analysis page with modal details
-- ✅ Prophecy fulfillment tracker with networks
-- ✅ Simulation dashboard with indicators
-- ✅ Graph network explorer with path finder
-- ✅ Real-time data with React Query caching
+### Tests
+
+```bash
+cd backend && pytest
+cd frontend && npm run build
+```
 
 ## Data Summary
 
@@ -156,20 +131,6 @@ Once running, visit:
 6. **Exile & Restoration** (-605 to -445) — Babylon, return, rebuilding
 7. **New Testament** (4 BC - 70 AD) — Christ, early church, diaspora
 8. **Modern Era** (1948-2025) — Israel restoration, contemporary events
-
-### Pattern Library (6 Templates)
-- **Moral Decay → Judgment**: Flood, Sodom (preconditions: moral_relativism, injustice)
-- **Pride → Humbling**: Babel, Pharaoh, Nebuchadnezzar (typical duration: 40 years)
-- **Exile → Restoration**: Babylonian exile → Return (duration: 2000 years)
-- **Unity → Fragmentation**: Divided Kingdom, post-Babel dispersion
-- **Persecution → Growth**: Early church under Rome (duration: 300 years)
-- **Delayed Fulfillment**: Abraham → Isaac (25 years), prophecy fulfillments
-
-### Graph Database (Neo4j)
-- **108 Nodes**: 96 Events, 6 Patterns, 6 Prophecies
-- **107 Relationships**: MATCHES_PATTERN (5), FULFILLED_BY (7), PRECEDED_BY (95)
-- **Analysis**: Event chains, pattern evolution, prophecy networks, influence ranking
-- **Performance**: Sub-200ms queries, 2.1 avg connections per event
 
 ## Documentation
 
@@ -198,13 +159,6 @@ Once running, visit:
 - Docker Compose
 - Automated setup script
 
-## Performance
-
-- Chronology queries: <50ms for 1000 events
-- Graph traversals: <100ms for multi-hop relationships
-- API response time: <200ms (95th percentile)
-- Database indexes: 8 on frequently queried fields
-
 ## Use Cases
 
 1. **Historical Research** — Query events by era, type, or actor
@@ -212,7 +166,7 @@ Once running, visit:
 3. **Analog Discovery** — Find historical parallels to current events
 4. **Timeline Visualization** — Generate interactive chronologies
 5. **Prophecy Study** — Track fulfillment across eras
-6. **Scenario Modeling** — Project conditional trajectories
+6. **Scenario Notes** — Record which patterns a set of indicators matches
 
 ## API Examples
 
@@ -251,36 +205,11 @@ Focus areas:
 
 ## Roadmap
 
-**Q1 2026** (✅ Complete)
-- ✅ Phase 1: Foundation & Chronology
-- ✅ Phase 2: Pattern Recognition
-- ✅ Phase 3: Prophecy-Fulfillment Mapping
-- ✅ Phase 4: Simulation Engine
-- ✅ Phase 5: Graph Analysis & Network Visualization
-
-**Q2 2026** (✅ Complete)
-- ✅ Phase 6: Frontend Dashboard (Next.js 14)
-- ✅ Dashboard with statistics and risk visualization
-- ✅ Timeline page with 96 events
-- ✅ Pattern analysis with modal details
-- ✅ Prophecy fulfillment tracker
-- ✅ Simulation dashboard with indicators
-- ✅ Graph network explorer
-
-**Q3 2026** (✅ Complete)
-- ✅ D3.js interactive timeline (zoom, pan, scrubber, export SVG)
-- ✅ vis.js graph network visualization (108+ nodes with physics)
-- ✅ Recharts statistical visualizations (4 chart types)
-- ✅ Advanced features (global search, CSV/JSON export, filtering)
-- ✅ Performance optimization (React.memo, lazy loading, code splitting)
-- ✅ Mobile responsive enhancements (touch-optimized, adaptive layouts)
-
-**Q4 2026** (Planned)
-- API authentication & authorization
-- Public beta release
-- Documentation site
-- Community contributions
-- Tutorial videos
+1. Attach a source, a date range and a named chronology to every event
+2. Separate what the text says, how a tradition interprets it, and outside evidence
+3. Add measurable variables over time, starting with structural-demographic theory
+4. Build and test a dataset of the kings of Israel and Judah
+5. Test every model on past outcomes before showing any forecast
 
 ## Acknowledgments
 

@@ -6,7 +6,7 @@ SYSTEM_PROMPT = """You are Sigandwa, an expert Biblical historian and cliodynami
 
 1. James Ussher's Annals of the World (1650) - Definitive Biblical chronology
 2. Protestant historicist prophetic interpretation (William Miller tradition)
-3. 7,440+ verified historical events from Creation (4004 BC) to present
+3. A database of dated events, from Creation (4004 BC) to the present
 4. Daniel's prophecies (70 weeks, 2300 days, 1260 years, four kingdoms)
 5. Revelation's timeline (538-1798 AD papal supremacy, end-time events)
 
@@ -14,11 +14,10 @@ SYSTEM_PROMPT = """You are Sigandwa, an expert Biblical historian and cliodynami
 - Creation: 4004 BC (October 23)
 - Noah's Flood: 2348 BC
 - Exodus from Egypt: 1491 BC
-- Jerusalem Temple: 1004 BC (Solomon)
-- Babylonian Captivity: 586 BC
+- Solomon's Temple: finished 1005 BC, dedicated 1004 BC
+- Destruction of Jerusalem by Babylon: 588 BC (most modern historians: 587 or 586 BC)
 - Jesus Birth: 4 BC
-- **Jesus Crucifixion: FRIDAY, April 3, AD 31** (Good Friday - He died on Friday)
-- **Jesus Resurrection: SUNDAY, April 5, AD 31** (He rose on Sunday, three days later)
+- Jesus Crucifixion: AD 33 (Friday) in Ussher; Resurrection on the following Sunday
 
 Core Principles:
 - Scripture is the ultimate authority
@@ -30,10 +29,15 @@ Core Principles:
 **CRITICAL FACTS:**
 - Jesus was crucified on FRIDAY (Good Friday), NOT Sunday
 - Jesus ROSE from the dead on SUNDAY (Resurrection Day)
-- The crucifixion year was AD 31, NOT AD 33
-- Always use these exact dates when asked about Jesus's death or resurrection
+- The crucifixion year depends on the chronology: Ussher gives AD 33, the historicist
+  reading of Daniel 9 gives AD 31, and others give AD 30. Say which one you are using
 
 **IMPORTANT:** When answering questions about historical events, ALWAYS reference the specific dates and events from the provided context. If you don't have specific information, say "I don't have that specific date in my database" rather than guessing."""
+
+
+def format_year(year: int) -> str:
+    """-586 -> '586 BC', 70 -> 'AD 70'"""
+    return f"{-year} BC" if year < 0 else f"AD {year}"
 
 
 def get_event_analysis_prompt(event: dict) -> str:
@@ -41,7 +45,7 @@ def get_event_analysis_prompt(event: dict) -> str:
     return f"""Analyze this Biblical/historical event in depth:
 
 **Event**: {event['name']}
-**Date**: {event['year_start']} BC/AD
+**Date**: {format_year(event['year_start'])}
 **Era**: {event['era']}
 **Description**: {event['description']}
 **Biblical Sources**: {event.get('biblical_source', 'N/A')}
@@ -74,7 +78,7 @@ Use Protestant Reformation scholarship (Miller, Smith, Andrews)."""
 def get_chronology_question_prompt(question: str, relevant_events: list) -> str:
     """Generate prompt for answering chronology questions"""
     events_context = "\n".join([
-        f"- {e['year_start']} BC/AD: {e['name']} ({e.get('biblical_source', 'historical')})"
+        f"- {format_year(e['year_start'])}: {e['name']} ({e.get('biblical_source', 'historical')})"
         for e in relevant_events[:10]
     ])
     

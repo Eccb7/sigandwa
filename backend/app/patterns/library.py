@@ -10,6 +10,10 @@ from sqlalchemy import func
 from app.models.chronology import ChronologyEvent, Pattern, EventPattern, ChronologyEra
 from app.models.prophecy import PropheticalPattern
 import json
+import statistics
+
+from app.chronology.years import years_between
+from app.textmatch import contains_term
 
 
 class PatternLibrary:
@@ -123,7 +127,14 @@ class PatternLibrary:
     ) -> EventPattern:
         """
         Link an event to a pattern with a strength rating (1-10).
+        Linking an already linked pair updates its strength.
         """
+        existing = self.db.get(EventPattern, (event.id, pattern.id))
+        if existing:
+            existing.strength = strength
+            self.db.commit()
+            return existing
+
         event_pattern = EventPattern(
             event_id=event.id, pattern_id=pattern.id, strength=strength
         )
@@ -189,7 +200,7 @@ class PatternLibrary:
 
         # Calculate average interval between instances
         years = sorted([i["year_start"] for i in instances])
-        intervals = [years[i + 1] - years[i] for i in range(len(years) - 1)]
+        intervals = [years_between(years[i], years[i + 1]) for i in range(len(years) - 1)]
         avg_interval = sum(intervals) / len(intervals) if intervals else None
 
         return {
@@ -197,6 +208,7 @@ class PatternLibrary:
             "total_instances": len(instances),
             "era_distribution": era_counts,
             "average_interval_years": avg_interval,
+            "interval_stdev_years": statistics.stdev(intervals) if len(intervals) > 1 else None,
             "first_occurrence": years[0],
             "most_recent_occurrence": years[-1],
             "instances": instances,
@@ -231,15 +243,15 @@ class PatternLibrary:
 
             # Simple keyword matching (can be enhanced with NLP)
             for condition in preconditions:
-                if isinstance(condition, str) and condition.lower() in extra_data_str:
+                if isinstance(condition, str) and contains_term(extra_data_str, condition):
                     score += 2
 
             for indicator in indicators:
-                if isinstance(indicator, str) and indicator.lower() in event_text.lower():
+                if isinstance(indicator, str) and contains_term(event_text, indicator):
                     score += 3
 
             for outcome in outcomes:
-                if isinstance(outcome, str) and outcome.lower() in event_text.lower():
+                if isinstance(outcome, str) and contains_term(event_text, outcome):
                     score += 2
 
             # If score exceeds threshold, add to detected patterns

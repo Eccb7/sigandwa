@@ -72,7 +72,7 @@ export default function GlobalSearch() {
       {/* Search Modal */}
       {isOpen && (
         <div 
-          className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-start justify-center pt-20 px-4"
+          className="fixed inset-0 bg-black/50 z-50 flex items-start justify-center pt-20 px-4"
           onClick={() => setIsOpen(false)}
         >
           <div 

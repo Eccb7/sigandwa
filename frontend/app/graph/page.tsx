@@ -5,11 +5,17 @@ import { graphAPI, chronologyAPI, patternAPI, prophecyAPI } from '@/lib/api';
 import { Network, GitBranch, TrendingUp, Search, RefreshCw, Database } from 'lucide-react';
 import { useState, useMemo } from 'react';
 import dynamic from 'next/dynamic';
+import { formatYear } from '@/lib/utils';
 
 const VisNetwork = dynamic(() => import('@/components/VisNetwork'), {
   ssr: false,
   loading: () => <div className="h-[700px] bg-slate-100 animate-pulse rounded-lg"></div>
 });
+
+// Keep pattern and prophecy node IDs clear of event IDs
+const PATTERN_ID_OFFSET = 1_000_000;
+const PROPHECY_ID_OFFSET = 2_000_000;
+const MAX_NETWORK_EVENTS = 300;
 
 interface StatCardProps {
   title: string;
@@ -42,7 +48,7 @@ export default function GraphPage() {
   const [searchResult, setSearchResult] = useState<any>(null);
   const [showVisualization, setShowVisualization] = useState(true);
 
-  const { data: stats, isLoading, refetch } = useQuery({
+  const { data: stats, isLoading, isError: neo4jUnavailable, refetch } = useQuery({
     queryKey: ['graph-stats'],
     queryFn: async () => {
       const response = await graphAPI.getStats();
@@ -75,14 +81,32 @@ export default function GraphPage() {
     },
   });
 
+  // Recorded links between events, patterns and prophecies
+  const { data: links } = useQuery({
+    queryKey: ['graph-links'],
+    queryFn: async () => {
+      const response = await graphAPI.getLinks();
+      return response.data;
+    },
+  });
+
   // Prepare nodes and edges for vis.js
   const { nodes, edges } = useMemo(() => {
     const nodes: any[] = [];
     const edges: any[] = [];
 
+    // A very large timeline cannot be drawn in full, so show only the linked events.
+    const linkedIds = new Set(
+      [...(links?.pattern_links ?? []), ...(links?.prophecy_links ?? [])].map(l => l.event_id)
+    );
+    const shownEvents = (events ?? []).filter(
+      (event) => (events ?? []).length <= MAX_NETWORK_EVENTS || linkedIds.has(event.id)
+    );
+    const shownIds = new Set(shownEvents.map(event => event.id));
+
     // Add event nodes
-    if (events) {
-      events.forEach((event: any) => {
+    if (shownEvents.length > 0) {
+      shownEvents.forEach((event) => {
         nodes.push({
           id: event.id,
           label: event.name,
@@ -91,14 +115,14 @@ export default function GraphPage() {
         });
       });
 
-      // Add PRECEDED_BY edges between events
-      events.forEach((event: any, idx: number) => {
+      // Link each event to the one before it
+      shownEvents.forEach((event, idx) => {
         if (idx > 0) {
           edges.push({
-            from: events[idx - 1].id,
-            to: event.id,
+            from: event.id,
+            to: shownEvents[idx - 1].id,
             type: 'PRECEDED_BY',
-            label: 'precedes'
+            label: 'preceded by'
           });
         }
       });
@@ -107,7 +131,7 @@ export default function GraphPage() {
     // Add pattern nodes
     if (patterns) {
       patterns.forEach((pattern: any) => {
-        const patternId = 1000 + pattern.id; // Offset to avoid ID conflicts
+        const patternId = PATTERN_ID_OFFSET + pattern.id;
         nodes.push({
           id: patternId,
           label: pattern.name,
@@ -115,24 +139,22 @@ export default function GraphPage() {
           title: `Pattern: ${pattern.name}\n${pattern.description || ''}`
         });
 
-        // Link patterns to events (mock data - in real app would come from backend)
-        // For demonstration, link first few events to patterns
-        if (events && events.length > 0) {
-          const eventIndex = pattern.id % events.length;
-          edges.push({
-            from: events[eventIndex].id,
-            to: patternId,
-            type: 'MATCHES_PATTERN',
-            label: 'matches'
-          });
-        }
+      });
+
+      links?.pattern_links.filter(link => shownIds.has(link.event_id)).forEach((link) => {
+        edges.push({
+          from: link.event_id,
+          to: PATTERN_ID_OFFSET + link.pattern_id,
+          type: 'MATCHES_PATTERN',
+          label: 'matches'
+        });
       });
     }
 
     // Add prophecy nodes
     if (prophecies) {
       prophecies.forEach((prophecy: any) => {
-        const prophecyId = 2000 + prophecy.id; // Offset to avoid ID conflicts
+        const prophecyId = PROPHECY_ID_OFFSET + prophecy.id;
         nodes.push({
           id: prophecyId,
           label: prophecy.reference || prophecy.text?.substring(0, 30) + '...',
@@ -140,21 +162,20 @@ export default function GraphPage() {
           title: `Prophecy: ${prophecy.reference || ''}\n${prophecy.text?.substring(0, 100) || ''}`
         });
 
-        // Link prophecies to events (mock data)
-        if (events && events.length > 0) {
-          const eventIndex = prophecy.id % events.length;
-          edges.push({
-            from: prophecyId,
-            to: events[eventIndex].id,
-            type: 'FULFILLED_BY',
-            label: 'fulfilled by'
-          });
-        }
+      });
+
+      links?.prophecy_links.filter(link => shownIds.has(link.event_id)).forEach((link) => {
+        edges.push({
+          from: PROPHECY_ID_OFFSET + link.prophecy_id,
+          to: link.event_id,
+          type: 'FULFILLED_BY',
+          label: 'fulfilled by'
+        });
       });
     }
 
     return { nodes, edges };
-  }, [events, patterns, prophecies]);
+  }, [events, patterns, prophecies, links]);
 
   const { data: influentialEvents } = useQuery({
     queryKey: ['influential-events'],
@@ -258,6 +279,13 @@ export default function GraphPage() {
         </div>
       )}
 
+      {neo4jUnavailable && (
+        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 text-sm text-yellow-900">
+          Neo4j is not available, so the statistics, chains and path search below are missing.
+          The network above comes from the main database and is not affected.
+        </div>
+      )}
+
       {stats && (
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           <StatCard
@@ -327,12 +355,12 @@ export default function GraphPage() {
                       <p className="text-sm text-slate-500">Year {event.year}</p>
                     </div>
                     <span className="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-1 rounded">
-                      {event.connection_count} connections
+                      {event.total_connections} connections
                     </span>
                   </div>
                   <div className="flex gap-4 text-xs text-slate-600">
-                    <span>Patterns: {event.pattern_connections}</span>
-                    <span>Prophecies: {event.prophecy_connections}</span>
+                    <span>Patterns: {event.pattern_count}</span>
+                    <span>Prophecies: {event.prophecy_count}</span>
                   </div>
                 </div>
               ))}
@@ -351,17 +379,17 @@ export default function GraphPage() {
                   <div className="flex items-start justify-between mb-2">
                     <div className="flex-1">
                       <p className="text-sm font-semibold text-purple-900">
-                        {network.prophecy1?.reference}
+                        {network.prophecy1}
                       </p>
                       <p className="text-xs text-purple-600 mt-1">↓ connected via ↓</p>
                       <p className="text-sm font-medium text-slate-700 mt-1">
-                        {network.shared_event?.name}
+                        {network.shared_event}
                       </p>
                       {network.prophecy2 && (
                         <>
                           <p className="text-xs text-purple-600 mt-1">↓ to ↓</p>
                           <p className="text-sm font-semibold text-purple-900 mt-1">
-                            {network.prophecy2.reference}
+                            {network.prophecy2}
                           </p>
                         </>
                       )}
@@ -403,7 +431,7 @@ export default function GraphPage() {
                     <div key={eventIdx} className="flex items-center">
                       <div className="bg-white rounded-lg p-3 border-2 border-blue-300 min-w-[200px]">
                         <p className="font-semibold text-sm text-slate-900">{event.name}</p>
-                        <p className="text-xs text-slate-500">Year {event.year_start || 'Unknown'}</p>
+                        <p className="text-xs text-slate-500">{formatYear(event.year)}</p>
                       </div>
                       {eventIdx < chain.chain.length - 1 && (
                         <span className="text-blue-500 mx-2">→</span>

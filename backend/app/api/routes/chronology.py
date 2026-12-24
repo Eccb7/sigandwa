@@ -17,6 +17,9 @@ from app.schemas.chronology import (
 
 router = APIRouter()
 
+EARLIEST_YEAR = -10000
+LATEST_YEAR = 10000
+
 
 @router.get("/events", response_model=List[ChronologyEventResponse])
 async def get_events(
@@ -24,7 +27,8 @@ async def get_events(
     year_end: Optional[int] = Query(None, description="End year (negative for BC)"),
     era: Optional[ChronologyEra] = Query(None, description="Filter by era"),
     event_type: Optional[EventType] = Query(None, description="Filter by event type"),
-    limit: int = Query(100, le=1000, description="Maximum number of events to return"),
+    limit: int = Query(100, ge=1, le=1000, description="Maximum number of events to return"),
+    offset: int = Query(0, ge=0, description="Number of events to skip, for paging"),
     db: Session = Depends(get_db),
 ):
     """
@@ -34,19 +38,20 @@ async def get_events(
     """
     engine = ChronologyEngine(db)
 
-    if year_start and year_end:
-        events = engine.get_events_in_range(year_start, year_end)
-    elif era:
-        events = engine.get_events_by_era(era)
-    else:
-        # Default: get recent historical events
-        events = engine.get_events_in_range(-4000, 2026)
+    # Filters combine, and either end of the range may be left open.
+    events = engine.get_events_in_range(
+        year_start if year_start is not None else EARLIEST_YEAR,
+        year_end if year_end is not None else LATEST_YEAR,
+    )
+
+    if era:
+        events = [e for e in events if e.era == era]
 
     # Apply type filter if specified
     if event_type:
         events = [e for e in events if e.event_type == event_type]
 
-    return events[:limit]
+    return events[offset : offset + limit]
 
 
 @router.get("/events/{event_id}", response_model=ChronologyEventResponse)
@@ -80,9 +85,11 @@ async def create_event(event: ChronologyEventCreate, db: Session = Depends(get_d
         year_end=event.year_end,
         year_start_min=event.year_start_min,
         year_start_max=event.year_start_max,
+        year_end_min=event.year_end_min,
+        year_end_max=event.year_end_max,
         biblical_source=event.biblical_source,
         historical_source=event.historical_source,
-        metadata=event.metadata,
+        extra_data=event.extra_data,
     )
 
     return new_event

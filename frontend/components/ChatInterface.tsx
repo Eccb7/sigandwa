@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { API_BASE_URL } from '@/lib/api';
 import { Send, MessageCircle, Loader2, BookOpen, X } from 'lucide-react';
 
 interface Message {
@@ -23,7 +24,7 @@ export default function ChatInterface() {
     setIsLoading(true);
 
     try {
-      const response = await fetch('http://localhost:8000/api/v1/llm/chat', {
+      const response = await fetch(`${API_BASE_URL}/llm/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -31,6 +32,8 @@ export default function ChatInterface() {
           conversation_history: messages
         })
       });
+
+      if (!response.ok) throw new Error(`Chat request failed: ${response.status}`);
 
       const data = await response.json();
       const assistantMessage: Message = { 

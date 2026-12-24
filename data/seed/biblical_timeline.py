@@ -666,6 +666,9 @@ BIBLICAL_EVENTS = [
         "name": "Crucifixion and Resurrection",
         "description": "Jesus crucified under Pontius Pilate; rises third day",
         "year_start": 30,
+        # Proposed years run from AD 30 to Ussher's AD 33.
+        "year_start_min": 30,
+        "year_start_max": 33,
         "era": "NEW_TESTAMENT",
         "event_type": "RELIGIOUS",
         "biblical_source": "Matthew 27-28, Mark 15-16, Luke 23-24, John 19-20",

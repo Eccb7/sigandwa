@@ -2,7 +2,7 @@
 Pydantic schemas for chronology API requests and responses.
 """
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from typing import Optional, Dict, Any
 from datetime import datetime
 
@@ -30,7 +30,19 @@ class ChronologyEventBase(BaseModel):
 class ChronologyEventCreate(ChronologyEventBase):
     """Schema for creating new chronology events."""
 
-    pass
+    @field_validator(
+        "year_start",
+        "year_end",
+        "year_start_min",
+        "year_start_max",
+        "year_end_min",
+        "year_end_max",
+    )
+    @classmethod
+    def reject_year_zero(cls, value: Optional[int]) -> Optional[int]:
+        if value == 0:
+            raise ValueError("There is no year 0: use -1 for 1 BC or 1 for AD 1")
+        return value
 
 
 class ChronologyEventResponse(ChronologyEventBase):

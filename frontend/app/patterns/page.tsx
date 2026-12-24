@@ -5,7 +5,7 @@ import { patternAPI, graphAPI } from '@/lib/api';
 import { Pattern, PatternInstance } from '@/lib/types';
 import { Activity, Clock, AlertCircle, TrendingUp, CheckCircle, Download } from 'lucide-react';
 import { useState, useMemo, memo } from 'react';
-import { exportToCSV, exportToJSON } from '@/lib/utils';
+import { exportToCSV, exportToJSON, formatYear } from '@/lib/utils';
 
 interface PatternCardProps {
   pattern: Pattern;
@@ -68,7 +68,7 @@ function PatternDetail({ pattern, onClose }: PatternDetailProps) {
   });
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
       <div className="bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
         <div className="sticky top-0 bg-white border-b border-slate-200 p-6 flex justify-between items-start">
           <div>
@@ -153,18 +153,18 @@ function PatternDetail({ pattern, onClose }: PatternDetailProps) {
                   <div key={idx} className="bg-slate-50 rounded-lg p-4 border border-slate-200">
                     <div className="flex justify-between items-start mb-2">
                       <div>
-                        <h4 className="font-semibold text-slate-900">{instance.event_name}</h4>
-                        <p className="text-sm text-slate-500">Year {instance.year}</p>
+                        <h4 className="font-semibold text-slate-900">{instance.name}</h4>
+                        <p className="text-sm text-slate-500">{formatYear(instance.year_start)}</p>
                       </div>
                       <div className="flex items-center">
                         <div className="bg-green-100 text-green-800 text-xs font-medium px-2.5 py-1 rounded">
-                          {Math.round(instance.confidence * 100)}% confidence
+                          {instance.strength === null ? 'Not rated' : `Editor rating ${instance.strength}/10`}
                         </div>
                       </div>
                     </div>
-                    <p className="text-sm text-slate-600">
-                      Identified: {instance.identified_date ? new Date(instance.identified_date).toLocaleDateString() : 'Unknown'}
-                    </p>
+                    {instance.description && (
+                      <p className="text-sm text-slate-600">{instance.description}</p>
+                    )}
                   </div>
                 ))}
               </div>
@@ -173,22 +173,22 @@ function PatternDetail({ pattern, onClose }: PatternDetailProps) {
             )}
           </div>
 
-          {evolution && evolution.event_chain && evolution.event_chain.length > 0 && (
+          {evolution && evolution.chronological_instances && evolution.chronological_instances.length > 0 && (
             <div className="mt-6">
               <h3 className="text-lg font-semibold text-slate-900 mb-3">Pattern Evolution</h3>
               <div className="bg-blue-50 rounded-lg p-4 border border-blue-200">
                 <p className="text-sm text-blue-800 mb-2">
-                  This pattern has evolved through {evolution.event_chain.length} connected events
+                  This pattern is linked to {evolution.chronological_instances.length} events
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  {evolution.event_chain.slice(0, 5).map((event: any, idx: number) => (
+                  {evolution.chronological_instances.slice(0, 5).map((event: any, idx: number) => (
                     <span key={idx} className="bg-white text-blue-700 text-xs px-3 py-1 rounded-full border border-blue-300">
-                      {event.name}
+                      {event.event_name}
                     </span>
                   ))}
-                  {evolution.event_chain.length > 5 && (
+                  {evolution.chronological_instances.length > 5 && (
                     <span className="text-blue-600 text-xs px-3 py-1">
-                      +{evolution.event_chain.length - 5} more
+                      +{evolution.chronological_instances.length - 5} more
                     </span>
                   )}
                 </div>

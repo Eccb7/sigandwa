@@ -8,6 +8,8 @@ import re
 from typing import List, Dict, Optional, Tuple
 from pathlib import Path
 
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+
 
 class UssherAnnalsParser:
     """Parser for extracting events from Ussher's Annals text file"""
@@ -304,8 +306,8 @@ class UssherAnnalsParser:
 
 def main():
     """Main execution"""
-    annals_file = "/home/ojwangb/sigandwa/docs/James-Usher-Annals-of-the-World.txt"
-    output_file = "/home/ojwangb/sigandwa/data/seed/ussher_annals_extended.py"
+    annals_file = str(PROJECT_ROOT / "docs" / "James-Usher-Annals-of-the-World.txt")
+    output_file = str(PROJECT_ROOT / "data" / "seed" / "ussher_annals_extended.py")
     
     parser = UssherAnnalsParser(annals_file)
     events = parser.parse_annals()

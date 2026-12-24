@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { prophecyAPI, graphAPI } from '@/lib/api';
 import { Prophecy, ProphecyFulfillment } from '@/lib/types';
+import { formatYear } from '@/lib/utils';
 import { BookOpen, Calendar, User, Globe, CheckCircle, Clock, Network, BookOpenText, Scroll } from 'lucide-react';
 import { useState } from 'react';
 import ProphecyTimeline from '@/components/ProphecyTimeline';
@@ -84,7 +85,7 @@ function ProphecyDetail({ prophecy, onClose }: ProphecyDetailProps) {
     queryFn: async () => {
       const response = await graphAPI.getProphecyNetworks();
       return response.data?.filter((n: any) => 
-        n.prophecy1.id === prophecy.id || n.prophecy2?.id === prophecy.id
+        n.prophecy1 === prophecy.reference || n.prophecy2 === prophecy.reference
       ) || [];
     },
   });
@@ -99,7 +100,7 @@ function ProphecyDetail({ prophecy, onClose }: ProphecyDetailProps) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
       <div className="bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
         <div className="sticky top-0 bg-white border-b border-slate-200 p-6 flex justify-between items-start">
           <div>
@@ -111,7 +112,7 @@ function ProphecyDetail({ prophecy, onClose }: ProphecyDetailProps) {
               </span>
               <span className="flex items-center">
                 <Calendar className="w-4 h-4 mr-1" />
-                Year {prophecy.year_declared}
+                {formatYear(prophecy.year_declared)}
               </span>
               <span className="flex items-center">
                 <Globe className="w-4 h-4 mr-1" />
@@ -167,10 +168,10 @@ function ProphecyDetail({ prophecy, onClose }: ProphecyDetailProps) {
           <div className="mb-6">
             <h3 className="text-lg font-semibold text-slate-900 mb-3">Prophetic Elements</h3>
             <div className="grid md:grid-cols-2 gap-3">
-              {prophecy.elements && prophecy.elements.length > 0 ? (
+              {Array.isArray(prophecy.elements) && prophecy.elements.length > 0 ? (
                 prophecy.elements.map((element, idx) => (
                   <div key={idx} className="bg-slate-50 rounded-lg p-3 border border-slate-200">
-                    <p className="text-slate-700">{element.text}</p>
+                    <p className="text-slate-700">{element.description}</p>
                   </div>
                 ))
               ) : (
@@ -193,14 +194,16 @@ function ProphecyDetail({ prophecy, onClose }: ProphecyDetailProps) {
                     <div className="flex justify-between items-start mb-2">
                       <div>
                         <h4 className="font-semibold text-slate-900">{fulfillment.event_name}</h4>
-                        <p className="text-sm text-slate-500">Year {fulfillment.event_year}</p>
+                        <p className="text-sm text-slate-500">{formatYear(fulfillment.event_year)}</p>
                       </div>
                       <div className="flex flex-col items-end gap-2">
                         <span className={`text-xs font-medium px-2.5 py-1 rounded capitalize ${getFulfillmentColor(fulfillment.fulfillment_type)}`}>
                           {fulfillment.fulfillment_type}
                         </span>
                         <span className="text-xs bg-blue-100 text-blue-800 px-2.5 py-1 rounded">
-                          {Math.round(fulfillment.confidence * 100)}% confidence
+                          {fulfillment.confidence_score === null
+                            ? 'Not rated'
+                            : `Editor rating ${Math.round(fulfillment.confidence_score * 100)}%`}
                         </span>
                       </div>
                     </div>
@@ -230,10 +233,10 @@ function ProphecyDetail({ prophecy, onClose }: ProphecyDetailProps) {
                   {network.slice(0, 3).map((connection: any, idx: number) => (
                     <div key={idx} className="bg-white rounded p-2 text-sm">
                       <span className="text-blue-700 font-medium">
-                        {connection.prophecy2?.reference || connection.prophecy1.reference}
+                        {connection.prophecy1 === prophecy.reference ? connection.prophecy2 : connection.prophecy1}
                       </span>
                       <span className="text-slate-600"> via </span>
-                      <span className="text-slate-700">{connection.shared_event?.name}</span>
+                      <span className="text-slate-700">{connection.shared_event}</span>
                     </div>
                   ))}
                 </div>
@@ -300,7 +303,7 @@ export default function PropheciesPage() {
             </p>
           </div>
         </div>
-        <div className="bg-white bg-opacity-10 rounded-lg p-4 mt-4">
+        <div className="bg-white/10 rounded-lg p-4 mt-4">
           <p className="text-sm text-purple-100 leading-relaxed">
             <strong>Based on:</strong> Gems from Daniel by Robert J. Wieland & Donald K. Short, and Gems from Revelation - 
             The historicist school of prophetic interpretation used by the Protestant Reformers, recognizing fulfilled prophecies 

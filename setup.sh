@@ -19,6 +19,11 @@ fi
 
 echo "✓ Python 3 found: $(python3 --version)"
 
+if ! python3 -c 'import sys; sys.exit(not (3, 10) <= sys.version_info[:2] <= (3, 12))'; then
+    echo "✗ Python 3.10, 3.11 or 3.12 is required (3.11 recommended): newer versions break pinned packages."
+    exit 1
+fi
+
 # Check for Docker
 if ! command -v docker &> /dev/null; then
     echo "✗ Docker is required but not installed."
@@ -104,7 +109,7 @@ echo "   - API: http://localhost:8000"
 echo "   - Docs: http://localhost:8000/docs"
 echo ""
 echo "3. Access databases:"
-echo "   - PostgreSQL: localhost:5432"
+echo "   - PostgreSQL: localhost:5434"
 echo "   - Neo4j Browser: http://localhost:7474"
 echo ""
 echo "=================================================="

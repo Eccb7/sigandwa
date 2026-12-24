@@ -70,8 +70,8 @@ def prepare_training_data():
             for prophecy in prophecies:
                 training_data.append({
                     "instruction": f"Interpret the prophecy: {prophecy.text[:200]}",
-                    "input": f"Biblical reference: {prophecy.biblical_reference}",
-                    "output": prophecy.interpretation_notes or prophecy.text[:300]
+                    "input": f"Biblical reference: {prophecy.reference}",
+                    "output": prophecy.text[:300]
                 })
         except Exception as e:
             print(f"   ⚠️  Skipping prophecies (table not yet created): {e}")

@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { chronologyAPI } from '@/lib/api';
 import type { ChronologyEvent } from '@/lib/types';
+import { yearsBetween } from '@/lib/utils';
 import { ChevronRight, Filter, Search } from 'lucide-react';
 import { useState, useMemo } from 'react';
 import dynamic from 'next/dynamic';
@@ -13,8 +14,11 @@ const D3Timeline = dynamic(() => import('@/components/D3Timeline'), {
   loading: () => <div className="h-[600px] bg-slate-100 animate-pulse rounded-lg"></div>
 });
 
+const PAGE_SIZE = 100;
+
 export default function TimelinePage() {
   const [searchQuery, setSearchQuery] = useState('');
+  const [displayLimit, setDisplayLimit] = useState(PAGE_SIZE);
   const [selectedEra, setSelectedEra] = useState<string>('');
   const [selectedType, setSelectedType] = useState<string>('');
   const [showVisualization, setShowVisualization] = useState(true);
@@ -179,7 +183,9 @@ export default function TimelinePage() {
           <div>
             <dt className="text-sm font-medium text-slate-500">Time Span</dt>
             <dd className="mt-1 text-3xl font-semibold text-slate-900">
-              {Math.abs(sortedEvents[0]?.year_start || 0) + (sortedEvents[sortedEvents.length - 1]?.year_start || 0)} years
+              {sortedEvents.length > 0
+                ? yearsBetween(sortedEvents[0].year_start, sortedEvents[sortedEvents.length - 1].year_start)
+                : 0} years
             </dd>
           </div>
           <div>
@@ -202,9 +208,17 @@ export default function TimelinePage() {
           </span>
         </div>
         <div className="space-y-4">
-          {filteredEvents.map((event) => (
+          {filteredEvents.slice(0, displayLimit).map((event) => (
             <EventCard key={event.id} event={event} />
           ))}
+          {filteredEvents.length > displayLimit && (
+            <button
+              onClick={() => setDisplayLimit((limit) => limit + PAGE_SIZE)}
+              className="w-full py-2 text-sm text-blue-600 hover:text-blue-700 font-medium"
+            >
+              Show more ({filteredEvents.length - displayLimit} remaining)
+            </button>
+          )}
           {filteredEvents.length === 0 && (
             <div className="text-center py-12 text-slate-500">
               No events match your filters. Try adjusting your search criteria.

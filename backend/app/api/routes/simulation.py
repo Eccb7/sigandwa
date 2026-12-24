@@ -55,7 +55,10 @@ class PreconditionMatchResponse(BaseModel):
     total_preconditions: int
     matched_preconditions: List[str]
     missing_preconditions: List[str]
-    match_score: float
+    unmeasured_preconditions: List[str]
+    coverage: float
+    match_score: Optional[float] = None
+    evidence: List[dict]
     risk_level: str
     typical_duration_years: Optional[int] = None
 
@@ -66,14 +69,12 @@ class TrajectoryProjectionResponse(BaseModel):
     pattern_type: str
     historical_instances: int
     average_interval_years: float
-    last_occurrence: Optional[int] = None
-    years_since_last: Optional[int] = None
-    progress_through_cycle: Optional[str] = None
-    estimated_next_occurrence: Optional[int] = None
-    years_until_next: Optional[int] = None
-    likelihood: str
-    confidence: float
-    trajectory_phases: List[dict]
+    interval_stdev_years: Optional[float] = None
+    last_occurrence: int
+    years_since_last: int
+    next_at_average_interval: int
+    average_interval_already_passed: bool
+    note: str
 
 
 class ScenarioResponse(BaseModel):
@@ -91,12 +92,13 @@ class ScenarioResponse(BaseModel):
 
 
 class RiskScoreResponse(BaseModel):
-    overall_risk_score: float
+    overall_risk_score: Optional[float] = None
     risk_level: str
+    message: str
     total_patterns_assessed: int
     patterns_with_matches: int
+    patterns_not_measurable: List[str]
     top_risks: List[dict]
-    risk_categories: dict
 
 
 class PropheticAnalysisResponse(BaseModel):
@@ -137,7 +139,7 @@ def check_preconditions(pattern_id: int, db: Session = Depends(get_db)):
     """
     Check if current indicators match pattern preconditions.
 
-    Returns match score (0.0-1.0) and risk level assessment.
+    Preconditions that no indicator measures are listed as unmeasured.
     """
     engine = SimulationEngine(db)
     analysis = engine.detect_pattern_preconditions(pattern_id)
@@ -155,9 +157,9 @@ def project_trajectory(
     db: Session = Depends(get_db),
 ):
     """
-    Project future trajectory based on pattern recurrence.
+    Describe how a pattern's linked events are spaced in time.
 
-    Uses historical pattern intervals to forecast next occurrence and phases.
+    Descriptive only. Returns 400 if too few events are linked to say anything.
     """
     engine = SimulationEngine(db)
     projection = engine.project_pattern_trajectory(pattern_id, current_year)
@@ -271,10 +273,9 @@ def create_scenario(
 @router.get("/risk-assessment", response_model=RiskScoreResponse)
 def assess_risk(db: Session = Depends(get_db)):
     """
-    Calculate overall civilization risk score.
+    Compare current indicators with every pattern.
 
-    Analyzes all patterns against current indicators to assess systemic risk.
-    Returns risk level: critical, high, moderate, or low.
+    overall_risk_score is null until a model has been tested on past outcomes.
     """
     engine = SimulationEngine(db)
     risk_assessment = engine.calculate_civilization_risk_score()
@@ -292,7 +293,7 @@ def analyze_prophetic_timeline(db: Session = Depends(get_db)):
     - Partial fulfillments (in progress)
     - Pending fulfillments (not yet started)
 
-    Provides eschatological outlook based on fulfillment status.
+    Describes how complete the data is, not the state of the world.
     """
     engine = SimulationEngine(db)
     analysis = engine.analyze_prophetic_timeline()
@@ -307,12 +308,15 @@ def create_indicator(
     value: Optional[float] = Query(None, description="Quantitative value"),
     description: Optional[str] = Query(None, description="Indicator description"),
     data_source: Optional[str] = Query(None, description="Data source"),
+    scale_min: Optional[float] = Query(None, description="Lowest value on the scale"),
+    scale_max: Optional[float] = Query(None, description="Highest value on the scale"),
     db: Session = Depends(get_db),
 ):
     """
     Add a new world indicator.
 
     Categories: political, economic, military, social, religious
+    Give scale_min and scale_max, or the reading cannot be compared with patterns.
     """
     from datetime import datetime
 
@@ -322,6 +326,7 @@ def create_indicator(
         value=value,
         description=description,
         data_source=data_source,
+        extra_data={"scale_min": scale_min, "scale_max": scale_max},
         timestamp=datetime.utcnow(),
     )
 
