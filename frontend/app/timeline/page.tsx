@@ -1,231 +1,146 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
-import { chronologyAPI } from '@/lib/api';
-import type { ChronologyEvent } from '@/lib/types';
-import { yearsBetween } from '@/lib/utils';
-import { ChevronRight, Filter, Search } from 'lucide-react';
-import { useState, useMemo } from 'react';
-import dynamic from 'next/dynamic';
-import EventCard from '@/components/EventCard';
-
-const D3Timeline = dynamic(() => import('@/components/D3Timeline'), {
-  ssr: false,
-  loading: () => <div className="h-[600px] bg-slate-100 animate-pulse rounded-lg"></div>
-});
-
-const PAGE_SIZE = 100;
+import { scaleLinear } from 'd3';
+import { useMemo, useState } from 'react';
+import { COLORS, INK, Tooltip, useWidth } from '@/components/charts';
+import { EventPanel } from '@/components/EventPanel';
+import { Card, inputStyle, Loaded, PageHeader } from '@/components/ui';
+import { useApi } from '@/lib/api';
+import type { Chronology, TimelineEvent } from '@/lib/types';
+import { formatYear, formatYears, label } from '@/lib/utils';
 
 export default function TimelinePage() {
-  const [searchQuery, setSearchQuery] = useState('');
-  const [displayLimit, setDisplayLimit] = useState(PAGE_SIZE);
-  const [selectedEra, setSelectedEra] = useState<string>('');
-  const [selectedType, setSelectedType] = useState<string>('');
-  const [showVisualization, setShowVisualization] = useState(true);
+  const [chronology, setChronology] = useState<Chronology>('ussher');
+  const [search, setSearch] = useState('');
+  const [era, setEra] = useState('');
+  const [type, setType] = useState('');
+  const [selected, setSelected] = useState<number | null>(null);
+  const query = useApi<TimelineEvent[]>('/chronology/events', { chronology, limit: 1000 }, true);
 
-  const { data: events, isLoading, error } = useQuery({
-    queryKey: ['timeline-events'],
-    queryFn: async () => {
-      const response = await chronologyAPI.getEvents();
-      return response.data as ChronologyEvent[];
-    },
-  });
-
-  // Filter and sort events
-  const filteredEvents = useMemo(() => {
-    if (!events) return [];
-    
-    let filtered = events;
-
-    if (searchQuery) {
-      const query = searchQuery.toLowerCase();
-      filtered = filtered.filter(e => 
-        e.name.toLowerCase().includes(query) ||
-        e.description?.toLowerCase().includes(query) ||
-        e.key_actors?.some(actor => actor.toLowerCase().includes(query))
-      );
-    }
-
-    if (selectedEra) {
-      filtered = filtered.filter(e => e.era === selectedEra);
-    }
-
-    if (selectedType) {
-      filtered = filtered.filter(e => e.event_type === selectedType);
-    }
-
-    return filtered.sort((a, b) => a.year_start - b.year_start);
-  }, [events, searchQuery, selectedEra, selectedType]);
-
-  // Get unique eras and types for filters
-  const eras = useMemo(() => {
-    if (!events) return [];
-    return Array.from(new Set(events.map(e => e.era))).sort();
-  }, [events]);
-
-  const eventTypes = useMemo(() => {
-    if (!events) return [];
-    return Array.from(new Set(events.map(e => e.event_type))).sort();
-  }, [events]);
-
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center h-64">
-        <div className="text-center">
-          <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-slate-900"></div>
-          <p className="mt-2 text-sm text-slate-600">Loading timeline...</p>
-        </div>
-      </div>
+  const events = useMemo(() => query.data ?? [], [query.data]);
+  const eras = [...new Set(events.map((event) => event.era))];
+  const types = [...new Set(events.map((event) => event.event_type))].sort();
+  const shown = useMemo(() => {
+    const needle = search.trim().toLowerCase();
+    return events.filter(
+      (event) =>
+        (!era || event.era === era) &&
+        (!type || event.event_type === type) &&
+        `${event.name} ${event.description} ${event.biblical_source}`.toLowerCase().includes(needle)
     );
-  }
-
-  if (error) {
-    return (
-      <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-        <p className="text-red-800">Error loading timeline data. Please ensure the backend is running.</p>
-      </div>
-    );
-  }
-
-  const sortedEvents = events?.sort((a, b) => a.year_start - b.year_start) || [];
+  }, [events, search, era, type]);
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="border-b border-slate-200 pb-5">
-        <h1 className="text-3xl font-bold leading-tight text-slate-900">
-          Historical Timeline
-        </h1>
-        <p className="mt-2 text-sm text-slate-600">
-          Complete chronology from Creation ({sortedEvents[0]?.year_start}) to Present ({sortedEvents[sortedEvents.length - 1]?.year_start})
-        </p>
-      </div>
-
-      {/* Search and Filters */}
-      <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-4">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <div className="md:col-span-2">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-5 h-5" />
-              <input
-                type="text"
-                placeholder="Search events, actors..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              />
-            </div>
-          </div>
-          
-          <div>
-            <select
-              value={selectedEra}
-              onChange={(e) => setSelectedEra(e.target.value)}
-              className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            >
-              <option value="">All Eras</option>
-              {eras.map(era => (
-                <option key={era} value={era}>{era}</option>
-              ))}
-            </select>
-          </div>
-          
-          <div>
-            <select
-              value={selectedType}
-              onChange={(e) => setSelectedType(e.target.value)}
-              className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            >
-              <option value="">All Types</option>
-              {eventTypes.map(type => (
-                <option key={type} value={type}>{type}</option>
-              ))}
-            </select>
-          </div>
-        </div>
-
-        <div className="mt-4 flex items-center justify-between">
-          <button
-            onClick={() => {
-              setSearchQuery('');
-              setSelectedEra('');
-              setSelectedType('');
-            }}
-            className="text-sm text-blue-600 hover:text-blue-800 font-medium"
-          >
-            Clear Filters
-          </button>
-          <button
-            onClick={() => setShowVisualization(!showVisualization)}
-            className="px-4 py-2 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition-colors text-sm font-medium"
-          >
-            {showVisualization ? 'Hide' : 'Show'} Visualization
-          </button>
-        </div>
-      </div>
-
-      {/* D3 Interactive Timeline */}
-      {showVisualization && (
-        <D3Timeline events={filteredEvents} />
-      )}
-
-      {/* Stats */}
-      <div className="bg-white shadow rounded-lg p-6">
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-4">
-          <div>
-            <dt className="text-sm font-medium text-slate-500">Total Events</dt>
-            <dd className="mt-1 text-3xl font-semibold text-slate-900">{sortedEvents.length}</dd>
-          </div>
-          <div>
-            <dt className="text-sm font-medium text-slate-500">Filtered Results</dt>
-            <dd className="mt-1 text-3xl font-semibold text-slate-900">{filteredEvents.length}</dd>
-          </div>
-          <div>
-            <dt className="text-sm font-medium text-slate-500">Time Span</dt>
-            <dd className="mt-1 text-3xl font-semibold text-slate-900">
-              {sortedEvents.length > 0
-                ? yearsBetween(sortedEvents[0].year_start, sortedEvents[sortedEvents.length - 1].year_start)
-                : 0} years
-            </dd>
-          </div>
-          <div>
-            <dt className="text-sm font-medium text-slate-500">Pivotal Events</dt>
-            <dd className="mt-1 text-3xl font-semibold text-slate-900">
-              {sortedEvents.filter(e => e.is_pivotal).length}
-            </dd>
-          </div>
-        </div>
-      </div>
-
-      {/* Timeline */}
-      <div className="bg-white shadow rounded-lg p-6">
-        <div className="flex justify-between items-center mb-6">
-          <h2 className="text-lg font-medium text-slate-900">
-            Chronological Events
-          </h2>
-          <span className="text-sm text-slate-500">
-            {filteredEvents.length} {filteredEvents.length === 1 ? 'event' : 'events'}
-          </span>
-        </div>
-        <div className="space-y-4">
-          {filteredEvents.slice(0, displayLimit).map((event) => (
-            <EventCard key={event.id} event={event} />
+    <>
+      <PageHeader title="Timeline">
+        Ussher and modern scholars often date the same event differently. Choose whose dates to follow. Where the chosen
+        one gives no date, the other is used and marked.
+      </PageHeader>
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        <fieldset className="flex rounded-md border border-slate-300 bg-white p-0.5 text-sm">
+          <legend className="sr-only">Chronology</legend>
+          {(['ussher', 'modern'] as const).map((value) => (
+            <label key={value} className={`cursor-pointer rounded px-3 py-1.5 ${chronology === value ? 'bg-slate-900 text-white' : 'text-slate-700'}`}>
+              <input type="radio" name="chronology" className="sr-only" checked={chronology === value} onChange={() => setChronology(value)} />
+              {value === 'ussher' ? 'Ussher' : 'Modern'}
+            </label>
           ))}
-          {filteredEvents.length > displayLimit && (
-            <button
-              onClick={() => setDisplayLimit((limit) => limit + PAGE_SIZE)}
-              className="w-full py-2 text-sm text-blue-600 hover:text-blue-700 font-medium"
-            >
-              Show more ({filteredEvents.length - displayLimit} remaining)
-            </button>
-          )}
-          {filteredEvents.length === 0 && (
-            <div className="text-center py-12 text-slate-500">
-              No events match your filters. Try adjusting your search criteria.
-            </div>
-          )}
-        </div>
+        </fieldset>
+        <input className={inputStyle} placeholder="Search events" aria-label="Search events" value={search} onChange={(e) => setSearch(e.target.value)} />
+        <Choice name="All eras" value={era} options={eras} onChange={setEra} />
+        <Choice name="All kinds" value={type} options={types} onChange={setType} />
       </div>
+      <Loaded query={query}>
+        {() => (
+          <div className="space-y-6">
+            <Card>
+              <Dots events={shown} types={types} onSelect={setSelected} />
+            </Card>
+            <Card title={`${shown.length} ${shown.length === 1 ? 'event' : 'events'}`}>
+              <ul className="divide-y divide-slate-100">
+                {shown.map((event) => (
+                  <li key={event.id}>
+                    <button onClick={() => setSelected(event.id)} className="grid w-full gap-x-4 py-3 text-left hover:bg-slate-50 sm:grid-cols-[11rem_1fr]">
+                      <span className="text-sm text-slate-700 tabular-nums">
+                        {formatYears(event.year_start, event.year_end)}
+                        {event.chronology && event.chronology !== chronology && (
+                          <span className="block text-xs text-slate-500">{event.chronology === 'ussher' ? 'Ussher' : 'Modern'} date</span>
+                        )}
+                      </span>
+                      <span>
+                        <span className="font-medium text-slate-900">{event.name}</span>
+                        <span className="block text-sm text-slate-600">{event.description}</span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              {shown.length === 0 && <p className="text-slate-600">No event matches.</p>}
+            </Card>
+          </div>
+        )}
+      </Loaded>
+      {selected !== null && <EventPanel key={selected} id={selected} onClose={() => setSelected(null)} />}
+    </>
+  );
+}
+
+function Choice({ name, value, options, onChange }: { name: string; value: string; options: string[]; onChange: (value: string) => void }) {
+  return (
+    <select className={inputStyle} aria-label={name} value={value} onChange={(event) => onChange(event.target.value)}>
+      <option value="">{name}</option>
+      {options.map((option) => <option key={option} value={option}>{label(option)}</option>)}
+    </select>
+  );
+}
+
+const ROW = 34;
+
+/** Each event as a dot, one row for each kind. A thin line shows how uncertain a date is. */
+function Dots({ events, types, onSelect }: { events: TimelineEvent[]; types: string[]; onSelect: (id: number) => void }) {
+  const { ref, width } = useWidth();
+  const [hover, setHover] = useState<TimelineEvent | null>(null);
+  const left = 76;
+  const years = events.flatMap((e) => [e.year_start_min ?? e.year_start, e.year_end ?? e.year_start, e.year_start_max ?? e.year_start]);
+  const from = events.length ? Math.min(...years) : -4004;
+  const to = events.length ? Math.max(...years) : 2025;
+  const x = scaleLinear([from, to === from ? from + 1 : to], [left + 10, Math.max(left + 20, width - 30)]);
+  const row = (event: TimelineEvent) => types.indexOf(event.event_type) * ROW + ROW / 2;
+  const height = types.length * ROW + 24;
+  return (
+    <div ref={ref} className="relative">
+      <svg width={width} height={height} role="img" aria-label="Events by year and kind. The list below gives the same events.">
+        {types.map((type, index) => (
+          <g key={type}>
+            <line x1={left} x2={width} y1={index * ROW + ROW / 2} y2={index * ROW + ROW / 2} stroke={INK.grid} />
+            <text x={left - 8} y={index * ROW + ROW / 2} dy="0.32em" textAnchor="end" fontSize={12} fill={INK.soft}>{label(type)}</text>
+          </g>
+        ))}
+        {x.ticks(Math.max(2, Math.floor(width / 110))).filter((tick) => tick !== 0 && Number.isInteger(tick)).map((tick) => (
+          <text key={tick} x={x(tick)} y={height - 6} textAnchor="middle" fontSize={11} fill={INK.soft}>{formatYear(tick)}</text>
+        ))}
+        {events.map((event) => (
+          <line
+            key={event.id}
+            x1={x(event.year_start_min ?? event.year_start)}
+            x2={x(Math.max(event.year_start_max ?? event.year_start, event.year_end ?? event.year_start))}
+            y1={row(event)} y2={row(event)} stroke={COLORS.blue} strokeWidth={2} strokeOpacity={0.45}
+          />
+        ))}
+        {events.map((event) => (
+          <circle
+            key={event.id} cx={x(event.year_start)} cy={row(event)} r={hover?.id === event.id ? 7 : 5}
+            fill={COLORS.blue} stroke="white" strokeWidth={2} className="cursor-pointer"
+            onPointerEnter={() => setHover(event)} onPointerLeave={() => setHover(null)} onClick={() => onSelect(event.id)}
+          />
+        ))}
+      </svg>
+      {hover && (
+        <Tooltip x={x(hover.year_start)} y={row(hover) + 10} width={width}>
+          <p className="font-medium">{hover.name}</p>
+          <p>{formatYears(hover.year_start, hover.year_end)}</p>
+        </Tooltip>
+      )}
     </div>
   );
 }

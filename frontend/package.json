@@ -1,29 +1,24 @@
 {
-  "name": "frontend",
-  "version": "0.1.0",
+  "name": "sigandwa-frontend",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint app components lib"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.90.16",
-    "@types/d3": "^7.4.3",
-    "axios": "^1.13.2",
-    "clsx": "^2.1.1",
     "d3": "^7.9.0",
     "lucide-react": "^0.562.0",
     "next": "16.1.1",
     "react": "19.2.3",
-    "react-dom": "19.2.3",
-    "recharts": "^3.6.0",
-    "tailwind-merge": "^3.4.0",
-    "vis-network": "^10.0.2"
+    "react-dom": "19.2.3"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
+    "@types/d3": "^7.4.3",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",

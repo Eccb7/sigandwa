@@ -1,35 +1,25 @@
-import type { Metadata } from "next";
-import { Inter } from "next/font/google";
-import "./globals.css";
-import { Providers } from "@/components/Providers";
-import { Navigation } from "@/components/Navigation";
-import ChatInterface from "@/components/ChatInterface";
-
-const inter = Inter({ subsets: ["latin"] });
+import type { Metadata } from 'next';
+import type { ReactNode } from 'react';
+import './globals.css';
+import { Chat } from '@/components/Chat';
+import { Navigation } from '@/components/Navigation';
+import { Providers } from '@/components/Providers';
 
 export const metadata: Metadata = {
-  title: "Sigandwa - Biblical Cliodynamics Analysis System",
-  description: "Analyzing civilizational patterns through Biblical chronology and historical continuation",
+  title: 'Sigandwa: Biblical cliodynamics',
+  description: 'Biblical chronology with its sources, its interpretations and tested claims',
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
-      <body className={inter.className}>
+      <body>
         <Providers>
-          <div className="min-h-screen bg-slate-50">
-            <Navigation />
-            <div className="md:pl-64 pt-16 md:pt-0">
-              <main className="py-6 px-4 sm:px-6 lg:px-8">
-                {children}
-              </main>
-            </div>
-            <ChatInterface />
-          </div>
+          <Navigation />
+          <main className="px-4 pt-8 pb-24 sm:px-8 md:ml-56">
+            <div className="mx-auto max-w-6xl">{children}</div>
+          </main>
+          <Chat />
         </Providers>
       </body>
     </html>

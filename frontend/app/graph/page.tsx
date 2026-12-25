@@ -1,528 +1,191 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
-import { graphAPI, chronologyAPI, patternAPI, prophecyAPI } from '@/lib/api';
-import { Network, GitBranch, TrendingUp, Search, RefreshCw, Database } from 'lucide-react';
-import { useState, useMemo } from 'react';
-import dynamic from 'next/dynamic';
+import { extent, forceCollide, forceLink, forceManyBody, forceSimulation, forceX, forceY, scaleLinear, type SimulationNodeDatum } from 'd3';
+import { useMemo, useState } from 'react';
+import { COLORS, INK, Legend, Tooltip, useWidth } from '@/components/charts';
+import { EventPanel } from '@/components/EventPanel';
+import { Card, inputStyle, linkStyle, Loaded, Notice, PageHeader } from '@/components/ui';
+import { useApi } from '@/lib/api';
+import type { GraphLink, PathNode, Pattern, Prophecy, TimelineEvent } from '@/lib/types';
 import { formatYear } from '@/lib/utils';
 
-const VisNetwork = dynamic(() => import('@/components/VisNetwork'), {
-  ssr: false,
-  loading: () => <div className="h-[700px] bg-slate-100 animate-pulse rounded-lg"></div>
-});
-
-// Keep pattern and prophecy node IDs clear of event IDs
-const PATTERN_ID_OFFSET = 1_000_000;
-const PROPHECY_ID_OFFSET = 2_000_000;
-const MAX_NETWORK_EVENTS = 300;
-
-interface StatCardProps {
-  title: string;
-  value: number;
-  icon: React.ReactNode;
-  color: string;
+type Kind = 'event' | 'pattern' | 'prophecy';
+interface Node extends SimulationNodeDatum {
+  key: string;
+  kind: Kind;
+  id: number;
+  name: string;
+}
+interface Edge {
+  source: Node;
+  target: Node;
+  traditions: string[];
 }
 
-function StatCard({ title, value, icon, color }: StatCardProps) {
+const KIND_COLORS = { event: COLORS.blue, pattern: COLORS.orange, prophecy: COLORS.aqua };
+const HEIGHT = 560;
+
+export default function GraphPage() {
+  const events = useApi<TimelineEvent[]>('/chronology/events', { chronology: 'ussher', limit: 1000 });
+  const patterns = useApi<Pattern[]>('/patterns/');
+  const prophecies = useApi<Prophecy[]>('/prophecies/');
+  const links = useApi<GraphLink[]>('/graph/links');
+  const [tradition, setTradition] = useState('');
+  const [eventId, setEventId] = useState<number | null>(null);
+  const traditions = [...new Set((links.data ?? []).flatMap((link) => link.traditions))].sort();
+
+  const names = useMemo(() => {
+    if (!events.data || !patterns.data || !prophecies.data) return null;
+    return new Map<string, string>([
+      ...events.data.map((e) => [`event${e.id}`, e.name] as const),
+      ...patterns.data.map((p) => [`pattern${p.id}`, p.name] as const),
+      ...prophecies.data.map((p) => [`prophecy${p.id}`, p.reference] as const),
+    ]);
+  }, [events.data, patterns.data, prophecies.data]);
+  const error = [events, patterns, prophecies].find((query) => query.error)?.error;
+
   return (
-    <div className="bg-white rounded-lg shadow-md p-6 border border-slate-200">
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-slate-600 text-sm mb-1">{title}</p>
-          <p className="text-3xl font-bold text-slate-900">{value}</p>
-        </div>
-        <div className={`${color} rounded-lg p-3`}>
-          {icon}
-        </div>
+    <>
+      <PageHeader title="Connections">
+        Events joined to the prophecies and patterns they have been linked with. The links record what interpreters have
+        said and what this project has chosen as examples. They are not causes.
+      </PageHeader>
+      <div className="space-y-6">
+        <Card>
+          <select className={`${inputStyle} mb-3`} aria-label="Tradition" value={tradition} onChange={(e) => setTradition(e.target.value)}>
+            <option value="">All traditions and patterns</option>
+            {traditions.map((name) => <option key={name}>{name}</option>)}
+          </select>
+          <Legend items={[{ name: 'Event', color: KIND_COLORS.event }, { name: 'Pattern', color: KIND_COLORS.pattern }, { name: 'Prophecy', color: KIND_COLORS.prophecy }]} />
+          {error && <Notice>{error.message}</Notice>}
+          <Loaded query={links}>
+            {() => links.data && names && (
+              <Network
+                links={links.data.filter((link) => !tradition || link.traditions.includes(tradition))}
+                names={names}
+                onEvent={setEventId}
+              />
+            )}
+          </Loaded>
+        </Card>
+        {events.data && <PathFinder events={events.data} onEvent={setEventId} />}
       </div>
+      {eventId !== null && <EventPanel key={eventId} id={eventId} onClose={() => setEventId(null)} />}
+    </>
+  );
+}
+
+function layout(links: GraphLink[], names: Map<string, string>, width: number) {
+  const nodes = new Map<string, Node>();
+  const node = (kind: Kind, id: number) => {
+    const key = `${kind}${id}`;
+    if (!nodes.has(key)) nodes.set(key, { key, kind, id, name: names.get(key) ?? key });
+    return nodes.get(key) as Node;
+  };
+  const edges: Edge[] = links.map((link) => ({
+    source: node('event', link.event_id),
+    target: node(link.kind, link.target_id),
+    traditions: link.traditions,
+  }));
+  const all = [...nodes.values()];
+  forceSimulation(all)
+    .force('link', forceLink(edges).distance(60))
+    .force('charge', forceManyBody().strength(-220))
+    .force('x', forceX(width / 2).strength(0.06 * Math.min(1, HEIGHT / width)))
+    .force('y', forceY(HEIGHT / 2).strength(0.09))
+    .force('collide', forceCollide(22))
+    .stop()
+    .tick(300);
+  // Fit the finished layout into the frame, with room for the labels.
+  const side = Math.min(90, width / 5);
+  const x = scaleLinear(extent(all, (n) => n.x) as [number, number], [side, width - side]);
+  const y = scaleLinear(extent(all, (n) => n.y) as [number, number], [30, HEIGHT - 20]);
+  for (const n of all) {
+    n.x = x(n.x ?? 0);
+    n.y = y(n.y ?? 0);
+  }
+  return { nodes: all, edges };
+}
+
+function Network({ links, names, onEvent }: { links: GraphLink[]; names: Map<string, string>; onEvent: (id: number) => void }) {
+  const { ref, width } = useWidth();
+  const [hover, setHover] = useState<Node | null>(null);
+  const { nodes, edges } = useMemo(() => layout(links, names, width || 800), [links, names, width]);
+  const near = new Set(hover ? edges.filter((e) => e.source === hover || e.target === hover).flatMap((e) => [e.source, e.target]) : []);
+  const faded = (...ends: Node[]) => hover !== null && !ends.includes(hover) && !(ends.length === 1 && near.has(ends[0]));
+  return (
+    <div ref={ref} className="relative">
+      <svg width={width} height={HEIGHT} role="img" aria-label="Network of events, patterns and prophecies">
+        {edges.map((edge, index) => (
+          <line key={index} x1={edge.source.x} y1={edge.source.y} x2={edge.target.x} y2={edge.target.y} stroke={INK.muted} strokeOpacity={faded(edge.source, edge.target) ? 0.15 : 0.7} />
+        ))}
+        {nodes.map((node) => (
+          <g
+            key={node.key} opacity={faded(node) ? 0.25 : 1} className={node.kind === 'event' ? 'cursor-pointer' : ''}
+            onPointerEnter={() => setHover(node)} onPointerLeave={() => setHover(null)}
+            onClick={() => node.kind === 'event' && onEvent(node.id)}
+          >
+            <circle cx={node.x} cy={node.y} r={14} fill="transparent" />
+            <circle cx={node.x} cy={node.y} r={node.kind === 'event' ? 5 : 8} fill={KIND_COLORS[node.kind]} stroke="white" strokeWidth={2} />
+            {(node.kind !== 'event' || near.has(node)) && (
+              <text x={node.x} y={(node.y ?? 0) - 12} textAnchor="middle" fontSize={11} fill={INK.strong} stroke="white" strokeWidth={3} paintOrder="stroke">{node.name}</text>
+            )}
+          </g>
+        ))}
+      </svg>
+      {hover && (
+        <Tooltip x={hover.x ?? 0} y={(hover.y ?? 0) + 10} width={width}>
+          <p className="font-medium">{hover.name}</p>
+          {edges.filter((e) => e.source === hover || e.target === hover).map((edge, index) => (
+            <p key={index}>{(edge.source === hover ? edge.target : edge.source).name}{edge.traditions.length > 0 && ` (${edge.traditions.join(', ')})`}</p>
+          ))}
+        </Tooltip>
+      )}
+      <details className="text-sm text-slate-600">
+        <summary className="cursor-pointer">The same links as a list</summary>
+        <ul className="mt-2 max-h-72 space-y-1 overflow-y-auto">
+          {edges.map((edge, index) => (
+            <li key={index}>
+              <button className={linkStyle} onClick={() => onEvent(edge.source.id)}>{edge.source.name}</button>: {edge.target.name}
+              {edge.traditions.length > 0 && ` (${edge.traditions.join(', ')})`}
+            </li>
+          ))}
+        </ul>
+      </details>
     </div>
   );
 }
 
-export default function GraphPage() {
-  const [showSync, setShowSync] = useState(false);
-  const [selectedChainLength, setSelectedChainLength] = useState(3);
-  const [searchNodeId1, setSearchNodeId1] = useState('');
-  const [searchNodeId2, setSearchNodeId2] = useState('');
-  const [searchResult, setSearchResult] = useState<any>(null);
-  const [showVisualization, setShowVisualization] = useState(true);
-
-  const { data: stats, isLoading, isError: neo4jUnavailable, refetch } = useQuery({
-    queryKey: ['graph-stats'],
-    queryFn: async () => {
-      const response = await graphAPI.getStats();
-      return response.data;
-    },
-  });
-
-  // Fetch all data for network visualization
-  const { data: events } = useQuery({
-    queryKey: ['all-events'],
-    queryFn: async () => {
-      const response = await chronologyAPI.getEvents();
-      return response.data;
-    },
-  });
-
-  const { data: patterns } = useQuery({
-    queryKey: ['all-patterns'],
-    queryFn: async () => {
-      const response = await patternAPI.getPatterns();
-      return response.data;
-    },
-  });
-
-  const { data: prophecies } = useQuery({
-    queryKey: ['all-prophecies'],
-    queryFn: async () => {
-      const response = await prophecyAPI.getProphecies();
-      return response.data;
-    },
-  });
-
-  // Recorded links between events, patterns and prophecies
-  const { data: links } = useQuery({
-    queryKey: ['graph-links'],
-    queryFn: async () => {
-      const response = await graphAPI.getLinks();
-      return response.data;
-    },
-  });
-
-  // Prepare nodes and edges for vis.js
-  const { nodes, edges } = useMemo(() => {
-    const nodes: any[] = [];
-    const edges: any[] = [];
-
-    // A very large timeline cannot be drawn in full, so show only the linked events.
-    const linkedIds = new Set(
-      [...(links?.pattern_links ?? []), ...(links?.prophecy_links ?? [])].map(l => l.event_id)
-    );
-    const shownEvents = (events ?? []).filter(
-      (event) => (events ?? []).length <= MAX_NETWORK_EVENTS || linkedIds.has(event.id)
-    );
-    const shownIds = new Set(shownEvents.map(event => event.id));
-
-    // Add event nodes
-    if (shownEvents.length > 0) {
-      shownEvents.forEach((event) => {
-        nodes.push({
-          id: event.id,
-          label: event.name,
-          type: 'event',
-          title: `${event.name} (${event.year_start})${event.description ? '\n' + event.description : ''}`
-        });
-      });
-
-      // Link each event to the one before it
-      shownEvents.forEach((event, idx) => {
-        if (idx > 0) {
-          edges.push({
-            from: event.id,
-            to: shownEvents[idx - 1].id,
-            type: 'PRECEDED_BY',
-            label: 'preceded by'
-          });
-        }
-      });
-    }
-
-    // Add pattern nodes
-    if (patterns) {
-      patterns.forEach((pattern: any) => {
-        const patternId = PATTERN_ID_OFFSET + pattern.id;
-        nodes.push({
-          id: patternId,
-          label: pattern.name,
-          type: 'pattern',
-          title: `Pattern: ${pattern.name}\n${pattern.description || ''}`
-        });
-
-      });
-
-      links?.pattern_links.filter(link => shownIds.has(link.event_id)).forEach((link) => {
-        edges.push({
-          from: link.event_id,
-          to: PATTERN_ID_OFFSET + link.pattern_id,
-          type: 'MATCHES_PATTERN',
-          label: 'matches'
-        });
-      });
-    }
-
-    // Add prophecy nodes
-    if (prophecies) {
-      prophecies.forEach((prophecy: any) => {
-        const prophecyId = PROPHECY_ID_OFFSET + prophecy.id;
-        nodes.push({
-          id: prophecyId,
-          label: prophecy.reference || prophecy.text?.substring(0, 30) + '...',
-          type: 'prophecy',
-          title: `Prophecy: ${prophecy.reference || ''}\n${prophecy.text?.substring(0, 100) || ''}`
-        });
-
-      });
-
-      links?.prophecy_links.filter(link => shownIds.has(link.event_id)).forEach((link) => {
-        edges.push({
-          from: PROPHECY_ID_OFFSET + link.prophecy_id,
-          to: link.event_id,
-          type: 'FULFILLED_BY',
-          label: 'fulfilled by'
-        });
-      });
-    }
-
-    return { nodes, edges };
-  }, [events, patterns, prophecies, links]);
-
-  const { data: influentialEvents } = useQuery({
-    queryKey: ['influential-events'],
-    queryFn: async () => {
-      const response = await graphAPI.getInfluentialEvents(10);
-      return response.data;
-    },
-  });
-
-  const { data: eventChains } = useQuery({
-    queryKey: ['event-chains', selectedChainLength],
-    queryFn: async () => {
-      const response = await graphAPI.getEventChains(selectedChainLength);
-      return response.data;
-    },
-  });
-
-  const { data: prophecyNetworks } = useQuery({
-    queryKey: ['prophecy-networks'],
-    queryFn: async () => {
-      const response = await graphAPI.getProphecyNetworks();
-      return response.data;
-    },
-  });
-
-  const handleSync = async () => {
-    setShowSync(true);
-    try {
-      await graphAPI.sync();
-      await refetch();
-      setTimeout(() => setShowSync(false), 2000);
-    } catch (error) {
-      console.error('Sync failed:', error);
-      setShowSync(false);
-    }
-  };
-
-  const handleSearch = async () => {
-    const id1 = parseInt(searchNodeId1);
-    const id2 = parseInt(searchNodeId2);
-    
-    if (!searchNodeId1.trim() || !searchNodeId2.trim()) return;
-    if (isNaN(id1) || isNaN(id2)) {
-      setSearchResult({ error: 'Please enter valid event IDs (numbers)' });
-      return;
-    }
-    
-    try {
-      const response = await graphAPI.getShortestPath(id1, id2);
-      setSearchResult(response.data);
-    } catch (error) {
-      console.error('Search failed:', error);
-      setSearchResult({ error: 'Path not found or invalid event IDs' });
-    }
-  };
-
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-slate-600">Loading graph data...</p>
-        </div>
-      </div>
-    );
-  }
-
+function PathFinder({ events, onEvent }: { events: TimelineEvent[]; onEvent: (id: number) => void }) {
+  const [ends, setEnds] = useState({ from: '', to: '' });
+  const ready = ends.from !== '' && ends.to !== '';
+  const path = useApi<PathNode[]>(ready ? '/graph/path' : null, { event1_id: ends.from, event2_id: ends.to });
   return (
-    <div className="max-w-7xl mx-auto">
-      <div className="mb-8 flex justify-between items-start">
-        <div>
-          <h1 className="text-3xl font-bold text-slate-900 mb-2">Graph Network Analysis</h1>
-          <p className="text-slate-600">
-            Neo4j knowledge graph connecting events, patterns, and prophecies.
-            {stats && ` ${stats.total_events + stats.total_patterns + stats.total_prophecies} nodes with ${stats.total_relationships} relationships.`}
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <button
-            onClick={() => setShowVisualization(!showVisualization)}
-            className="flex items-center gap-2 bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 transition-colors"
-          >
-            <Network className="w-4 h-4" />
-            {showVisualization ? 'Hide' : 'Show'} Network
-          </button>
-          <button
-            onClick={handleSync}
-            disabled={showSync}
-            className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors"
-          >
-            <RefreshCw className={`w-4 h-4 ${showSync ? 'animate-spin' : ''}`} />
-            {showSync ? 'Syncing...' : 'Sync Graph'}
-          </button>
-        </div>
+    <Card title="How are two events connected?" note="The shortest route through patterns and prophecies they share.">
+      <div className="flex flex-wrap gap-3">
+        {(['from', 'to'] as const).map((end) => (
+          <select key={end} className={`${inputStyle} max-w-full`} aria-label={end === 'from' ? 'First event' : 'Second event'} value={ends[end]} onChange={(e) => setEnds({ ...ends, [end]: e.target.value })}>
+            <option value="">{end === 'from' ? 'First event' : 'Second event'}</option>
+            {events.map((event) => <option key={event.id} value={event.id}>{event.name}</option>)}
+          </select>
+        ))}
       </div>
-
-      {/* Network Visualization */}
-      {showVisualization && nodes.length > 0 && (
-        <div className="mb-8">
-          <VisNetwork nodes={nodes} edges={edges} />
-        </div>
-      )}
-
-      {neo4jUnavailable && (
-        <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 text-sm text-yellow-900">
-          Neo4j is not available, so the statistics, chains and path search below are missing.
-          The network above comes from the main database and is not affected.
-        </div>
-      )}
-
-      {stats && (
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-          <StatCard
-            title="Total Events"
-            value={stats.total_events}
-            icon={<Network className="w-6 h-6 text-blue-600" />}
-            color="bg-blue-100"
-          />
-          <StatCard
-            title="Total Patterns"
-            value={stats.total_patterns}
-            icon={<GitBranch className="w-6 h-6 text-green-600" />}
-            color="bg-green-100"
-          />
-          <StatCard
-            title="Total Prophecies"
-            value={stats.total_prophecies}
-            icon={<TrendingUp className="w-6 h-6 text-purple-600" />}
-            color="bg-purple-100"
-          />
-          <StatCard
-            title="Relationships"
-            value={stats.total_relationships}
-            icon={<Database className="w-6 h-6 text-orange-600" />}
-            color="bg-orange-100"
-          />
-        </div>
-      )}
-
-      {stats && (
-        <div className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg p-6 mb-8 border border-blue-200">
-          <h2 className="text-xl font-semibold text-slate-900 mb-4">Network Statistics</h2>
-          <div className="grid md:grid-cols-3 gap-4">
-            <div className="bg-white rounded-lg p-4">
-              <p className="text-slate-600 text-sm">Average Connections</p>
-              <p className="text-2xl font-bold text-blue-600">{stats.avg_connections_per_event?.toFixed(2) || 0}</p>
-              <p className="text-xs text-slate-500 mt-1">per event node</p>
-            </div>
-            <div className="bg-white rounded-lg p-4">
-              <p className="text-slate-600 text-sm">Total Actors</p>
-              <p className="text-2xl font-bold text-green-600">{stats.total_actors || 0}</p>
-              <p className="text-xs text-slate-500 mt-1">historical figures</p>
-            </div>
-            <div className="bg-white rounded-lg p-4">
-              <p className="text-slate-600 text-sm">Graph Density</p>
-              <p className="text-2xl font-bold text-purple-600">
-                {stats.total_relationships && stats.total_events 
-                  ? ((stats.total_relationships / stats.total_events) * 100).toFixed(1)
-                  : 0}%
-              </p>
-              <p className="text-xs text-slate-500 mt-1">connectivity ratio</p>
-            </div>
-          </div>
-        </div>
-      )}
-
-      <div className="grid lg:grid-cols-2 gap-8 mb-8">
-        <div className="bg-white rounded-lg shadow-md p-6 border border-slate-200">
-          <h2 className="text-xl font-semibold text-slate-900 mb-4">Most Influential Events</h2>
-          {influentialEvents && influentialEvents.length > 0 ? (
-            <div className="space-y-3">
-              {influentialEvents.map((event: any, idx: number) => (
-                <div key={idx} className="bg-slate-50 rounded-lg p-4 border border-slate-200">
-                  <div className="flex justify-between items-start mb-2">
-                    <div>
-                      <h3 className="font-semibold text-slate-900">{event.event_name}</h3>
-                      <p className="text-sm text-slate-500">Year {event.year}</p>
-                    </div>
-                    <span className="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-1 rounded">
-                      {event.total_connections} connections
-                    </span>
-                  </div>
-                  <div className="flex gap-4 text-xs text-slate-600">
-                    <span>Patterns: {event.pattern_count}</span>
-                    <span>Prophecies: {event.prophecy_count}</span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p className="text-slate-500">No influential events found.</p>
-          )}
-        </div>
-
-        <div className="bg-white rounded-lg shadow-md p-6 border border-slate-200">
-          <h2 className="text-xl font-semibold text-slate-900 mb-4">Prophecy Networks</h2>
-          {prophecyNetworks && prophecyNetworks.length > 0 ? (
-            <div className="space-y-3">
-              {prophecyNetworks.slice(0, 5).map((network: any, idx: number) => (
-                <div key={idx} className="bg-purple-50 rounded-lg p-4 border border-purple-200">
-                  <div className="flex items-start justify-between mb-2">
-                    <div className="flex-1">
-                      <p className="text-sm font-semibold text-purple-900">
-                        {network.prophecy1}
-                      </p>
-                      <p className="text-xs text-purple-600 mt-1">↓ connected via ↓</p>
-                      <p className="text-sm font-medium text-slate-700 mt-1">
-                        {network.shared_event}
-                      </p>
-                      {network.prophecy2 && (
-                        <>
-                          <p className="text-xs text-purple-600 mt-1">↓ to ↓</p>
-                          <p className="text-sm font-semibold text-purple-900 mt-1">
-                            {network.prophecy2}
-                          </p>
-                        </>
-                      )}
-                    </div>
-                    <span className="bg-purple-100 text-purple-800 text-xs px-2 py-1 rounded">
-                      {network.event_year}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p className="text-slate-500">No prophecy networks found.</p>
-          )}
-        </div>
-      </div>
-
-      <div className="bg-white rounded-lg shadow-md p-6 border border-slate-200 mb-8">
-        <h2 className="text-xl font-semibold text-slate-900 mb-4">Event Chains</h2>
-        <div className="mb-4">
-          <label className="block text-sm font-medium text-slate-700 mb-2">
-            Chain Length: {selectedChainLength} events
-          </label>
-          <input
-            type="range"
-            min="2"
-            max="5"
-            value={selectedChainLength}
-            onChange={(e) => setSelectedChainLength(parseInt(e.target.value))}
-            className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer"
-          />
-        </div>
-        {eventChains && eventChains.length > 0 ? (
-          <div className="space-y-4">
-            {eventChains.slice(0, 3).map((chain: any, idx: number) => (
-              <div key={idx} className="bg-slate-50 rounded-lg p-4 border border-slate-200">
-                <div className="flex items-center gap-2 overflow-x-auto pb-2">
-                  {chain.chain?.map((event: any, eventIdx: number) => (
-                    <div key={eventIdx} className="flex items-center">
-                      <div className="bg-white rounded-lg p-3 border-2 border-blue-300 min-w-[200px]">
-                        <p className="font-semibold text-sm text-slate-900">{event.name}</p>
-                        <p className="text-xs text-slate-500">{formatYear(event.year)}</p>
-                      </div>
-                      {eventIdx < chain.chain.length - 1 && (
-                        <span className="text-blue-500 mx-2">→</span>
-                      )}
-                    </div>
-                  ))}
-                </div>
-                <p className="text-xs text-slate-500 mt-2">
-                  Chain length: {chain.chain_length} events
-                </p>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <p className="text-slate-500">No event chains found for this length.</p>
-        )}
-      </div>
-
-      <div className="bg-white rounded-lg shadow-md p-6 border border-slate-200">
-        <h2 className="text-xl font-semibold text-slate-900 mb-4">Path Finder</h2>
-        <p className="text-slate-600 text-sm mb-4">
-          Find the shortest path between two events in the knowledge graph. Enter event IDs (numbers).
-        </p>
-        <div className="grid md:grid-cols-2 gap-4 mb-4">
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-2">
-              Start Event ID
-            </label>
-            <input
-              type="number"
-              value={searchNodeId1}
-              onChange={(e) => setSearchNodeId1(e.target.value)}
-              placeholder="e.g., 1"
-              className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-2">
-              End Event ID
-            </label>
-            <input
-              type="number"
-              value={searchNodeId2}
-              onChange={(e) => setSearchNodeId2(e.target.value)}
-              placeholder="e.g., 50"
-              className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-          </div>
-        </div>
-        <button
-          onClick={handleSearch}
-          className="flex items-center gap-2 bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors w-full md:w-auto"
-        >
-          <Search className="w-4 h-4" />
-          Find Path
-        </button>
-        {searchResult && (
-          <>
-            {searchResult.error ? (
-              <div className="bg-red-50 rounded-lg p-4 border border-red-200 mt-4">
-                <p className="text-sm text-red-800">{searchResult.error}</p>
-              </div>
-            ) : (
-              <div className="bg-blue-50 rounded-lg p-4 border border-blue-200 mt-4">
-                <p className="text-sm font-semibold text-blue-900 mb-2">
-                  Path found: {searchResult.path_length} nodes
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {searchResult.path_nodes?.map((node: any, idx: number) => (
-                    <span key={idx} className="bg-white text-blue-700 px-3 py-1 rounded-full text-sm border border-blue-300">
-                      {node.name || node.reference || `Node ${idx + 1}`}
-                    </span>
-                  ))}
-                </div>
-                {searchResult.relationship_types && searchResult.relationship_types.length > 0 && (
-                  <div className="mt-3">
-                    <p className="text-xs text-blue-700 mb-1">Relationships:</p>
-                    <div className="flex flex-wrap gap-1">
-                      {searchResult.relationship_types.map((rel: string, idx: number) => (
-                        <span key={idx} className="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded">
-                          {rel}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
+      {ready && (
+        <div className="mt-4">
+          <Loaded query={path}>
+            {(nodes) => (
+              <ol className="list-decimal space-y-1 pl-5">
+                {nodes.map((node) => (
+                  <li key={`${node.kind}${node.id}`}>
+                    {node.kind === 'event' ? <button className={linkStyle} onClick={() => onEvent(node.id)}>{node.name}</button> : `${node.name} (${node.kind})`}
+                    {node.kind === 'event' && node.year !== null && `, ${formatYear(node.year)}`}
+                  </li>
+                ))}
+              </ol>
             )}
-          </>
-        )}
-      </div>
-    </div>
+          </Loaded>
+        </div>
+      )}
+    </Card>
   );
 }
