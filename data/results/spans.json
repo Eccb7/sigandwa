@@ -1,0 +1,129 @@
+{
+  "events": 106,
+  "distinct_years": 94,
+  "pairs": 4371,
+  "periods": [
+    {
+      "period": 70,
+      "reference": "Jeremiah 25:11",
+      "pairs_exact": 7,
+      "pairs_within_2_years": 20,
+      "average_for_nearby_numbers": 2.5,
+      "share_of_nearby_numbers_matching_as_often": 0.0,
+      "examples": [
+        {
+          "from": "Death of Saul",
+          "from_year": -1010,
+          "to": "Solomon's Apostasy",
+          "to_year": -940
+        },
+        {
+          "from": "David Becomes King",
+          "from_year": -1010,
+          "to": "Solomon's Apostasy",
+          "to_year": -940
+        },
+        {
+          "from": "Death of Josiah",
+          "from_year": -609,
+          "to": "Fall of Babylon",
+          "to_year": -539
+        },
+        {
+          "from": "Ezekiel's Vision of Dry Bones",
+          "from_year": -585,
+          "to": "Completion of Second Temple",
+          "to_year": -515
+        },
+        {
+          "from": "Completion of Second Temple",
+          "from_year": -515,
+          "to": "Nehemiah Rebuilds Walls",
+          "to_year": -445
+        },
+        {
+          "from": "Council of Nicaea",
+          "from_year": 325,
+          "to": "Division of Roman Empire",
+          "to_year": 395
+        }
+      ]
+    },
+    {
+      "period": 483,
+      "reference": "Daniel 9:25 (69 weeks)",
+      "pairs_exact": 0,
+      "pairs_within_2_years": 6,
+      "average_for_nearby_numbers": 2.25,
+      "share_of_nearby_numbers_matching_as_often": 1.0,
+      "examples": []
+    },
+    {
+      "period": 490,
+      "reference": "Daniel 9:24 (70 weeks)",
+      "pairs_exact": 0,
+      "pairs_within_2_years": 9,
+      "average_for_nearby_numbers": 2.23,
+      "share_of_nearby_numbers_matching_as_often": 1.0,
+      "examples": []
+    },
+    {
+      "period": 1260,
+      "reference": "Daniel 7:25; Revelation 12:6",
+      "pairs_exact": 1,
+      "pairs_within_2_years": 8,
+      "average_for_nearby_numbers": 1.12,
+      "share_of_nearby_numbers_matching_as_often": 0.71,
+      "examples": [
+        {
+          "from": "Ostrogoths Lift the Siege of Rome",
+          "from_year": 538,
+          "to": "French Troops Capture Pope Pius VI",
+          "to_year": 1798
+        }
+      ]
+    },
+    {
+      "period": 1335,
+      "reference": "Daniel 12:12",
+      "pairs_exact": 3,
+      "pairs_within_2_years": 7,
+      "average_for_nearby_numbers": 1.07,
+      "share_of_nearby_numbers_matching_as_often": 0.1,
+      "examples": [
+        {
+          "from": "Call of Abraham",
+          "from_year": -1921,
+          "to": "Fall of Jerusalem",
+          "to_year": -586
+        },
+        {
+          "from": "Sacrifice of Isaac (Akedah)",
+          "from_year": -1871,
+          "to": "Foundation of Second Temple Laid",
+          "to_year": -536
+        },
+        {
+          "from": "Edict of Milan",
+          "from_year": 313,
+          "to": "Peace of Westphalia",
+          "to_year": 1648
+        }
+      ]
+    },
+    {
+      "period": 2300,
+      "reference": "Daniel 8:14",
+      "pairs_exact": 0,
+      "pairs_within_2_years": 2,
+      "average_for_nearby_numbers": 0.99,
+      "share_of_nearby_numbers_matching_as_often": 1.0,
+      "examples": []
+    }
+  ],
+  "caveats": [
+    "The timeline includes events chosen because an interpreter used them (AD 538, 1798 and 1844), which favours the prophetic numbers.",
+    "Some dates were worked out from others by adding round periods such as 40 or 70 years, which favours those numbers.",
+    "This measures how easily exact intervals arise. It cannot show whether a given interpretation is true."
+  ]
+}

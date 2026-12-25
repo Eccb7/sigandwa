@@ -1,0 +1,107 @@
+[
+  {
+    "key": "moral_decay_judgment",
+    "name": "Moral Decay → Divine Judgment",
+    "description": "A society turns to idolatry and injustice, and is then conquered, exiled or destroyed",
+    "preconditions": [
+      "Idolatry or broken covenant",
+      "Injustice"
+    ],
+    "outcomes": [
+      "Military defeat",
+      "Exile",
+      "Political collapse"
+    ],
+    "biblical_basis": "Deuteronomy 28; Judges 2:11-19; 2 Kings 17:7-23",
+    "test": "kings"
+  },
+  {
+    "key": "pride_fall",
+    "name": "Pride → Humbling/Fall",
+    "description": "A ruler or nation claims too much for itself and is brought down",
+    "preconditions": [
+      "Success",
+      "Self-exaltation"
+    ],
+    "outcomes": [
+      "Sudden reversal",
+      "Loss of rule"
+    ],
+    "biblical_basis": "Proverbs 16:18; Daniel 4-5; 2 Chronicles 26:16",
+    "test": null
+  },
+  {
+    "key": "exile_restoration",
+    "name": "Exile → Restoration",
+    "description": "A people is scattered from its land and later returns",
+    "preconditions": [
+      "Defeat",
+      "Deportation"
+    ],
+    "outcomes": [
+      "Return",
+      "Rebuilding"
+    ],
+    "biblical_basis": "Deuteronomy 30:1-5; Jeremiah 29:10; Ezra 1",
+    "test": null
+  },
+  {
+    "key": "persecution_growth",
+    "name": "Persecution → Growth",
+    "description": "Persecution of a faith community is followed by its spread",
+    "preconditions": [
+      "Hostile state",
+      "Distinct community"
+    ],
+    "outcomes": [
+      "Wider spread",
+      "Growth"
+    ],
+    "biblical_basis": "Acts 8:1-4; Exodus 1:12",
+    "test": null
+  },
+  {
+    "key": "unity_fragmentation",
+    "name": "Unity → Fragmentation",
+    "description": "A united state or church splits into rivals",
+    "preconditions": [
+      "Disputed succession or doctrine",
+      "Regional grievance"
+    ],
+    "outcomes": [
+      "Rival successors",
+      "Weakness against outsiders"
+    ],
+    "biblical_basis": "1 Kings 12",
+    "test": null
+  },
+  {
+    "key": "oppression_deliverance",
+    "name": "Apostasy → Oppression → Deliverance",
+    "description": "The cycle of Judges: the people turn away, are oppressed, cry out, are delivered and have rest",
+    "preconditions": [
+      "Turning away",
+      "Foreign oppression"
+    ],
+    "outcomes": [
+      "A deliverer",
+      "Years of rest"
+    ],
+    "biblical_basis": "Judges 2:11-19",
+    "test": "judges"
+  },
+  {
+    "key": "delayed_fulfillment",
+    "name": "Promise Delayed → Eventually Fulfilled",
+    "description": "A promise is given, long delayed, and then believed to be fulfilled",
+    "preconditions": [
+      "A promise",
+      "A long wait"
+    ],
+    "outcomes": [
+      "Fulfilment claimed"
+    ],
+    "biblical_basis": "Genesis 21:1-3; Habakkuk 2:3; Galatians 4:4",
+    "test": null
+  }
+]

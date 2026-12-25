@@ -1,0 +1,268 @@
+{
+  "kjv": {
+    "title": "The Holy Bible, King James Version",
+    "year": 1769,
+    "kind": "scripture",
+    "url": "https://ebible.org/eng-kjv2006/",
+    "license": "Public domain (outside the UK)"
+  },
+  "ussher": {
+    "title": "The Annals of the World",
+    "author": "James Ussher",
+    "year": 1658,
+    "kind": "chronicle",
+    "license": "Original in the public domain",
+    "note": "Entry numbers follow the modern-English text file in docs/"
+  },
+  "thiele": {
+    "title": "The Mysterious Numbers of the Hebrew Kings",
+    "author": "Edwin R. Thiele",
+    "year": 1983,
+    "kind": "scholarship",
+    "note": "3rd edition. Basis of the modern dates for the kings"
+  },
+  "kitchen": {
+    "title": "On the Reliability of the Old Testament",
+    "author": "Kenneth A. Kitchen",
+    "year": 2003,
+    "kind": "scholarship"
+  },
+  "finkelstein": {
+    "title": "The Bible Unearthed",
+    "author": "Israel Finkelstein and Neil Asher Silberman",
+    "year": 2001,
+    "kind": "scholarship"
+  },
+  "finegan": {
+    "title": "Handbook of Biblical Chronology",
+    "author": "Jack Finegan",
+    "year": 1998,
+    "kind": "scholarship",
+    "note": "Revised edition"
+  },
+  "cos": {
+    "title": "The Context of Scripture",
+    "author": "William W. Hallo and K. Lawson Younger (eds.)",
+    "year": 1997,
+    "kind": "scholarship",
+    "note": "Translations of ancient Near Eastern inscriptions, volumes from 1997"
+  },
+  "babylonian_chronicle": {
+    "title": "Babylonian Chronicles",
+    "kind": "ancient",
+    "note": "Edited by A. K. Grayson, Assyrian and Babylonian Chronicles, 1975"
+  },
+  "josephus_ant": {
+    "title": "Antiquities of the Jews",
+    "author": "Josephus",
+    "year": 94,
+    "kind": "ancient"
+  },
+  "josephus_war": {
+    "title": "The Jewish War",
+    "author": "Josephus",
+    "year": 75,
+    "kind": "ancient"
+  },
+  "tacitus": {
+    "title": "Annals",
+    "author": "Tacitus",
+    "year": 116,
+    "kind": "ancient"
+  },
+  "arrian": {
+    "title": "Anabasis of Alexander",
+    "author": "Arrian",
+    "kind": "ancient"
+  },
+  "1maccabees": {
+    "title": "1 Maccabees",
+    "kind": "ancient"
+  },
+  "dio": {
+    "title": "Roman History",
+    "author": "Cassius Dio",
+    "kind": "ancient"
+  },
+  "lactantius": {
+    "title": "On the Deaths of the Persecutors",
+    "author": "Lactantius",
+    "kind": "ancient"
+  },
+  "eusebius": {
+    "title": "Life of Constantine",
+    "author": "Eusebius",
+    "kind": "ancient"
+  },
+  "procopius": {
+    "title": "History of the Wars",
+    "author": "Procopius",
+    "kind": "ancient"
+  },
+  "ibn_ishaq": {
+    "title": "Life of Muhammad",
+    "author": "Ibn Ishaq",
+    "kind": "ancient"
+  },
+  "smith_daniel": {
+    "title": "Daniel and the Revelation",
+    "author": "Uriah Smith",
+    "year": 1897,
+    "kind": "tradition",
+    "note": "Historicist, Seventh-day Adventist"
+  },
+  "miller": {
+    "title": "Evidence from Scripture and History of the Second Coming of Christ",
+    "author": "William Miller",
+    "year": 1836,
+    "kind": "tradition",
+    "note": "Historicist"
+  },
+  "hoehner": {
+    "title": "Chronological Aspects of the Life of Christ",
+    "author": "Harold W. Hoehner",
+    "year": 1977,
+    "kind": "tradition",
+    "note": "Dispensational"
+  },
+  "collins": {
+    "title": "Daniel: A Commentary on the Book of Daniel",
+    "author": "John J. Collins",
+    "year": 1993,
+    "kind": "scholarship",
+    "note": "Hermeneia. Critical scholarship"
+  },
+  "jones": {
+    "title": "The Later Roman Empire, 284-602",
+    "author": "A. H. M. Jones",
+    "year": 1964,
+    "kind": "scholarship"
+  },
+  "heather": {
+    "title": "The Fall of the Roman Empire",
+    "author": "Peter Heather",
+    "year": 2005,
+    "kind": "scholarship"
+  },
+  "kennedy": {
+    "title": "The Great Arab Conquests",
+    "author": "Hugh Kennedy",
+    "year": 2007,
+    "kind": "scholarship"
+  },
+  "runciman_schism": {
+    "title": "The Eastern Schism",
+    "author": "Steven Runciman",
+    "year": 1955,
+    "kind": "scholarship"
+  },
+  "tyerman": {
+    "title": "God's War: A New History of the Crusades",
+    "author": "Christopher Tyerman",
+    "year": 2006,
+    "kind": "scholarship"
+  },
+  "runciman_1453": {
+    "title": "The Fall of Constantinople 1453",
+    "author": "Steven Runciman",
+    "year": 1965,
+    "kind": "scholarship"
+  },
+  "macculloch": {
+    "title": "Reformation: Europe's House Divided",
+    "author": "Diarmaid MacCulloch",
+    "year": 2003,
+    "kind": "scholarship"
+  },
+  "wilson": {
+    "title": "Europe's Tragedy: A History of the Thirty Years War",
+    "author": "Peter H. Wilson",
+    "year": 2009,
+    "kind": "scholarship"
+  },
+  "bill_of_rights": {
+    "title": "English Bill of Rights",
+    "year": 1689,
+    "kind": "document"
+  },
+  "treaty_paris": {
+    "title": "Treaty of Paris",
+    "year": 1783,
+    "kind": "document"
+  },
+  "doyle": {
+    "title": "The Oxford History of the French Revolution",
+    "author": "William Doyle",
+    "year": 1989,
+    "kind": "scholarship"
+  },
+  "esdaile": {
+    "title": "Napoleon's Wars: An International History",
+    "author": "Charles Esdaile",
+    "year": 2007,
+    "kind": "scholarship"
+  },
+  "strachan": {
+    "title": "The First World War",
+    "author": "Hew Strachan",
+    "year": 2003,
+    "kind": "scholarship"
+  },
+  "balfour": {
+    "title": "Balfour Declaration, letter of 2 November 1917",
+    "year": 1917,
+    "kind": "document"
+  },
+  "figes": {
+    "title": "A People's Tragedy: The Russian Revolution",
+    "author": "Orlando Figes",
+    "year": 1996,
+    "kind": "scholarship"
+  },
+  "weinberg": {
+    "title": "A World at Arms: A Global History of World War II",
+    "author": "Gerhard L. Weinberg",
+    "year": 1994,
+    "kind": "scholarship"
+  },
+  "israel_declaration": {
+    "title": "Declaration of the Establishment of the State of Israel, 14 May 1948",
+    "year": 1948,
+    "kind": "document"
+  },
+  "plokhy": {
+    "title": "The Last Empire: The Final Days of the Soviet Union",
+    "author": "Serhii Plokhy",
+    "year": 2014,
+    "kind": "scholarship"
+  },
+  "911_report": {
+    "title": "The 9/11 Commission Report",
+    "year": 2004,
+    "kind": "document"
+  },
+  "fcic": {
+    "title": "Financial Crisis Inquiry Report",
+    "year": 2011,
+    "kind": "document"
+  },
+  "who": {
+    "title": "WHO statements on COVID-19, 30 January 2020 to 5 May 2023",
+    "year": 2023,
+    "kind": "document"
+  },
+  "rashi": {
+    "title": "Commentary on Isaiah",
+    "author": "Rashi (Solomon ben Isaac)",
+    "year": 1100,
+    "kind": "tradition",
+    "note": "Jewish; 11th century"
+  },
+  "blenkinsopp": {
+    "title": "Isaiah 40-55",
+    "author": "Joseph Blenkinsopp",
+    "year": 2002,
+    "kind": "scholarship",
+    "note": "Anchor Bible. Critical scholarship"
+  }
+}

@@ -1,0 +1,158 @@
+{
+  "conclusions": [
+    {
+      "claim": "Evil kings of Judah were more often killed or deposed",
+      "supported": false,
+      "result": "5 of 11 evil kings against 3 of 8 good ones",
+      "p_value": 0.551
+    },
+    {
+      "claim": "Evil kings of Judah were more often defeated",
+      "supported": false,
+      "result": "8 of 11 evil kings against 4 of 8 good ones",
+      "p_value": 0.297
+    },
+    {
+      "claim": "Evil kings of Judah reigned for a shorter time",
+      "supported": true,
+      "result": "11.3 years on average against 32.9 for good ones",
+      "p_value": 0.005
+    }
+  ],
+  "judah": {
+    "violent_end": {
+      "evil": {
+        "count": 5,
+        "total": 11
+      },
+      "good": {
+        "count": 3,
+        "total": 8
+      },
+      "p_value": 0.551
+    },
+    "defeat": {
+      "evil": {
+        "count": 8,
+        "total": 11
+      },
+      "good": {
+        "count": 4,
+        "total": 8
+      },
+      "p_value": 0.297
+    },
+    "reign_length": {
+      "evil_mean": 11.3,
+      "good_mean": 32.9,
+      "p_value": 0.005
+    }
+  },
+  "judah_without_manasseh": {
+    "violent_end": {
+      "evil": {
+        "count": 5,
+        "total": 10
+      },
+      "good": {
+        "count": 3,
+        "total": 8
+      },
+      "p_value": 0.48
+    },
+    "defeat": {
+      "evil": {
+        "count": 7,
+        "total": 10
+      },
+      "good": {
+        "count": 4,
+        "total": 8
+      },
+      "p_value": 0.352
+    },
+    "reign_length": {
+      "evil_mean": 7.0,
+      "good_mean": 32.9,
+      "p_value": 0.0
+    }
+  },
+  "judah_without_last_four": {
+    "violent_end": {
+      "evil": {
+        "count": 2,
+        "total": 7
+      },
+      "good": {
+        "count": 3,
+        "total": 8
+      },
+      "p_value": 0.818
+    },
+    "defeat": {
+      "evil": {
+        "count": 4,
+        "total": 7
+      },
+      "good": {
+        "count": 4,
+        "total": 8
+      },
+      "p_value": 0.595
+    },
+    "reign_length": {
+      "evil_mean": 14.6,
+      "good_mean": 32.9,
+      "p_value": 0.0403
+    }
+  },
+  "both_kingdoms": {
+    "violent_end": {
+      "evil": {
+        "count": 14,
+        "total": 28
+      },
+      "good": {
+        "count": 3,
+        "total": 8
+      },
+      "p_value": 0.414
+    },
+    "defeat": {
+      "evil": {
+        "count": 17,
+        "total": 28
+      },
+      "good": {
+        "count": 4,
+        "total": 8
+      },
+      "p_value": 0.441
+    },
+    "reign_length": {
+      "evil_mean": 12.1,
+      "good_mean": 32.9,
+      "p_value": 0.0006
+    }
+  },
+  "stability": {
+    "Judah": {
+      "kings": 20,
+      "violent_ends": 9,
+      "houses": 2,
+      "mean_reign": 19.7
+    },
+    "Israel": {
+      "kings": 19,
+      "violent_ends": 10,
+      "houses": 9,
+      "mean_reign": 12.7
+    }
+  },
+  "caveats": [
+    "The authors of Kings and Chronicles knew how each reign ended when they judged it, so a link can come from the way the history was written as well as from what happened.",
+    "Every king of Israel is judged evil or mixed, or gets no verdict, so only Judah can compare good kings with evil ones. The two kingdoms together also differ in stability, which is a separate cause.",
+    "Several reigns ended the same way at the hands of one empire: the last four kings of Judah are all judged evil and all ruled under Egypt or Babylon, so they are not independent cases. The figures without them are given too.",
+    "The numbers are small. Judah has 8 good and 11 evil kings."
+  ]
+}

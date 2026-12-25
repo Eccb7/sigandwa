@@ -1,0 +1,40 @@
+kingdom,order,name,house,reign_years,reign_months,reign_days,reign_ref,verdict,verdict_ref,end,end_ref,defeat,defeat_ref,ussher_start,annals_entry,modern_start,modern_end,attested_by,note
+Judah,1,Rehoboam,David,17,,,1 Kings 14:21,evil,2 Chronicles 12:14,natural,1 Kings 14:31,yes,1 Kings 14:26,-975,476,-931,-913,,
+Judah,2,Abijam,David,3,,,1 Kings 15:2,evil,1 Kings 15:3,natural,1 Kings 15:8,no,2 Chronicles 13:16,-958,486,-913,-911,,Also called Abijah
+Judah,3,Asa,David,41,,,1 Kings 15:10,good,1 Kings 15:11,natural,1 Kings 15:24,no,2 Chronicles 14:12,-955,488,-911,-870,,Gave temple treasure to Syria to buy an alliance (1 Kings 15:18); not counted as a defeat
+Judah,4,Jehoshaphat,David,25,,,1 Kings 22:42,good,1 Kings 22:43,natural,1 Kings 22:50,no,2 Chronicles 20:22,-914,508,-872,-848,,
+Judah,5,Jehoram,David,8,,,2 Kings 8:17,evil,2 Kings 8:18,natural,2 Chronicles 21:19,yes,2 Kings 8:22,-889,526,-848,-841,,Died of disease. Ussher makes him viceroy from 892 BC
+Judah,6,Ahaziah,David,1,,,2 Kings 8:26,evil,2 Kings 8:27,killed,2 Kings 9:27,no,,-885,531,-841,-841,Tel Dan Stele (name partly restored),
+Judah,7,Athaliah,Omri,6,,,2 Kings 11:3,none,,killed,2 Kings 11:16,no,,-884,535,-841,-835,,Queen. Killed in the seventh year. Kings gives her no formal verdict
+Judah,8,Joash,David,40,,,2 Kings 12:1,good,2 Kings 12:2,killed,2 Kings 12:20,yes,2 Kings 12:18,-878,536,-835,-796,,Right only in the days of Jehoiada (12:2); 2 Chronicles 24 tells of later apostasy
+Judah,9,Amaziah,David,29,,,2 Kings 14:2,good,2 Kings 14:3,killed,2 Kings 14:19,yes,2 Kings 14:13,-839,,-796,-767,,Praised with reservations. Ussher's start is Joash's death in his 40th year
+Judah,10,Azariah (Uzziah),David,52,,,2 Kings 15:2,good,2 Kings 15:3,natural,2 Kings 15:7,no,2 Chronicles 26:7,-810,552,-792,-740,Seals naming his officials,Ruled jointly at first and lived apart as a leper at the end
+Judah,11,Jotham,David,16,,,2 Kings 15:33,good,2 Kings 15:34,natural,2 Kings 15:38,no,2 Chronicles 27:5,-759,584,-750,-732,,
+Judah,12,Ahaz,David,16,,,2 Kings 16:2,evil,2 Kings 16:2,natural,2 Kings 16:20,yes,2 Chronicles 28:5,-742,597,-735,-715,Inscription of Tiglath-pileser III,
+Judah,13,Hezekiah,David,29,,,2 Kings 18:2,good,2 Kings 18:3,natural,2 Kings 20:21,yes,2 Kings 18:13,-727,617,-715,-686,Annals of Sennacherib,Lost his fortified cities and paid tribute; Jerusalem itself was delivered (19:35)
+Judah,14,Manasseh,David,55,,,2 Kings 21:1,evil,2 Kings 21:2,natural,2 Kings 21:18,yes,2 Chronicles 33:11,-698,682,-697,-643,Inscriptions of Esarhaddon and Ashurbanipal,The longest reign. Chronicles adds that he repented (33:12)
+Judah,15,Amon,David,2,,,2 Kings 21:19,evil,2 Kings 21:20,killed,2 Kings 21:23,no,,-643,,-643,-641,,Ussher's start is computed from Manasseh's 55 years
+Judah,16,Josiah,David,31,,,2 Kings 22:1,good,2 Kings 22:2,killed,2 Kings 23:29,yes,2 Kings 23:29,-641,719,-641,-609,,Killed in battle by Pharaoh Necho
+Judah,17,Jehoahaz,David,,3,,2 Kings 23:31,evil,2 Kings 23:32,deposed,2 Kings 23:33,yes,2 Kings 23:33,-610,759,-609,-609,,
+Judah,18,Jehoiakim,David,11,,,2 Kings 23:36,evil,2 Kings 23:37,natural,2 Kings 24:6,yes,2 Kings 24:1,-610,760,-609,-598,,Kings says he slept with his fathers; 2 Chronicles 36:6 says he was bound to be taken to Babylon
+Judah,19,Jehoiachin,David,,3,,2 Kings 24:8,evil,2 Kings 24:9,deposed,2 Kings 24:12,yes,2 Kings 24:12,-599,794,-598,-597,Babylonian ration tablets,
+Judah,20,Zedekiah,David,11,,,2 Kings 24:18,evil,2 Kings 24:19,deposed,2 Kings 25:7,yes,2 Kings 25:7,-599,805,-597,-586,Babylonian Chronicle (unnamed),
+Israel,1,Jeroboam I,Jeroboam,22,,,1 Kings 14:20,evil,1 Kings 14:9,natural,1 Kings 14:20,yes,2 Chronicles 13:19,-975,476,-931,-910,,
+Israel,2,Nadab,Jeroboam,2,,,1 Kings 15:25,evil,1 Kings 15:26,killed,1 Kings 15:28,no,,-954,490,-910,-909,,
+Israel,3,Baasha,Baasha,24,,,1 Kings 15:33,evil,1 Kings 15:34,natural,1 Kings 16:6,yes,1 Kings 15:20,-953,491,-909,-886,,
+Israel,4,Elah,Baasha,2,,,1 Kings 16:8,evil,1 Kings 16:13,killed,1 Kings 16:10,no,,-930,499,-886,-885,,
+Israel,5,Zimri,Zimri,,,7,1 Kings 16:15,evil,1 Kings 16:19,suicide,1 Kings 16:18,no,,-929,500,-885,-885,,
+Israel,6,Omri,Omri,12,,,1 Kings 16:23,evil,1 Kings 16:25,natural,1 Kings 16:28,yes,1 Kings 20:34,-929,500,-885,-874,Mesha Stele,Civil war with Tibni at first. The lost cities are mentioned later (20:34)
+Israel,7,Ahab,Omri,22,,,1 Kings 16:29,evil,1 Kings 16:30,killed,1 Kings 22:35,yes,1 Kings 22:35,-918,506,-874,-853,Kurkh Monolith of Shalmaneser III,Killed in battle. Earlier won two battles against Syria
+Israel,8,Ahaziah,Omri,2,,,1 Kings 22:51,evil,1 Kings 22:52,natural,2 Kings 1:17,yes,2 Kings 1:1,-898,516,-853,-852,,Died after a fall
+Israel,9,Joram,Omri,12,,,2 Kings 3:1,evil,2 Kings 3:2,killed,2 Kings 9:24,no,,-896,522,-852,-841,Tel Dan Stele (name partly restored),Wounded by the Syrians; no lost land or tribute is reported
+Israel,10,Jehu,Jehu,28,,,2 Kings 10:36,mixed,2 Kings 10:31,natural,2 Kings 10:35,yes,2 Kings 10:32,-884,533,-841,-814,Black Obelisk of Shalmaneser III,Praised in 10:30 and faulted in 10:31
+Israel,11,Jehoahaz,Jehu,17,,,2 Kings 13:1,evil,2 Kings 13:2,natural,2 Kings 13:9,yes,2 Kings 13:3,-856,541,-814,-798,,
+Israel,12,Jehoash,Jehu,16,,,2 Kings 13:10,evil,2 Kings 13:11,natural,2 Kings 13:13,no,2 Kings 13:25,-839,545,-798,-782,Tell al-Rimah Stele of Adad-nirari III,
+Israel,13,Jeroboam II,Jehu,41,,,2 Kings 14:23,evil,2 Kings 14:24,natural,2 Kings 14:29,no,2 Kings 14:25,-825,550,-793,-753,Seal of Shema servant of Jeroboam,The longest and most successful reign of the northern kingdom
+Israel,14,Zachariah,Jehu,,6,,2 Kings 15:8,evil,2 Kings 15:9,killed,2 Kings 15:10,no,,-773,568,-753,-752,,
+Israel,15,Shallum,Shallum,,1,,2 Kings 15:13,none,,killed,2 Kings 15:14,no,,-773,570,-752,-752,,
+Israel,16,Menahem,Menahem,10,,,2 Kings 15:17,evil,2 Kings 15:18,natural,2 Kings 15:22,yes,2 Kings 15:19,-771,577,-752,-742,Annals of Tiglath-pileser III,
+Israel,17,Pekahiah,Menahem,2,,,2 Kings 15:23,evil,2 Kings 15:24,killed,2 Kings 15:25,no,,-761,580,-742,-740,,
+Israel,18,Pekah,Pekah,20,,,2 Kings 15:27,evil,2 Kings 15:28,killed,2 Kings 15:30,yes,2 Kings 15:29,-759,582,-752,-732,Inscriptions of Tiglath-pileser III,Thiele counts rival rule in Gilead from 752 BC
+Israel,19,Hoshea,Hoshea,9,,,2 Kings 17:1,evil,2 Kings 17:2,deposed,2 Kings 17:4,yes,2 Kings 17:6,-730,614,-732,-723,Inscription of Tiglath-pileser III,Ussher dates his coup to 739 BC and his settled reign to 730 BC

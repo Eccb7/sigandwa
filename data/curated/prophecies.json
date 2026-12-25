@@ -1,0 +1,961 @@
+[
+  {
+    "reference": "Daniel 2:31-45",
+    "prophet": "Daniel",
+    "year_declared": -603,
+    "prophecy_type": "kingdom_succession",
+    "scope": "international",
+    "text": "A statue of gold, silver, bronze, iron and clay stands for successive kingdoms. A stone cut without hands breaks it and fills the earth.",
+    "elements": [
+      {
+        "id": "head_gold",
+        "description": "Head of gold",
+        "keywords": [
+          "babylon",
+          "nebuchadnezzar"
+        ]
+      },
+      {
+        "id": "chest_silver",
+        "description": "Chest and arms of silver",
+        "keywords": [
+          "persia",
+          "medes",
+          "cyrus"
+        ]
+      },
+      {
+        "id": "belly_bronze",
+        "description": "Belly and thighs of bronze",
+        "keywords": [
+          "greece",
+          "alexander"
+        ]
+      },
+      {
+        "id": "legs_iron",
+        "description": "Legs of iron",
+        "keywords": [
+          "rome",
+          "roman"
+        ]
+      },
+      {
+        "id": "feet_mixed",
+        "description": "Feet of iron and clay",
+        "keywords": [
+          "divided"
+        ]
+      },
+      {
+        "id": "stone_kingdom",
+        "description": "Stone cut without hands",
+        "keywords": [
+          "kingdom of god"
+        ]
+      }
+    ],
+    "interpretations": [
+      {
+        "tradition": "Historicist",
+        "source": "smith_daniel",
+        "summary": "Babylon, Medo-Persia, Greece and Rome in turn; the feet are the nations that divided Rome; the stone is the kingdom still to come.",
+        "links": [
+          {
+            "element": "head_gold",
+            "event": "daniels-dream-interpretation",
+            "status": "complete"
+          },
+          {
+            "element": "chest_silver",
+            "event": "fall-of-babylon",
+            "status": "complete"
+          },
+          {
+            "element": "belly_bronze",
+            "event": "alexander-the-great-conquers-persia",
+            "status": "complete"
+          },
+          {
+            "element": "legs_iron",
+            "event": "roman-conquest-of-judea",
+            "status": "complete"
+          },
+          {
+            "element": "feet_mixed",
+            "event": "fall-of-western-roman-empire",
+            "status": "complete"
+          }
+        ],
+        "spans": []
+      },
+      {
+        "tradition": "Dispensational",
+        "source": "hoehner",
+        "summary": "The same four kingdoms, but the feet are a future revival of Rome that has not yet appeared.",
+        "links": [
+          {
+            "element": "head_gold",
+            "event": "daniels-dream-interpretation",
+            "status": "complete"
+          },
+          {
+            "element": "chest_silver",
+            "event": "fall-of-babylon",
+            "status": "complete"
+          },
+          {
+            "element": "belly_bronze",
+            "event": "alexander-the-great-conquers-persia",
+            "status": "complete"
+          },
+          {
+            "element": "legs_iron",
+            "event": "roman-conquest-of-judea",
+            "status": "complete"
+          }
+        ],
+        "spans": []
+      },
+      {
+        "tradition": "Critical scholarship",
+        "source": "collins",
+        "summary": "Babylon, Media, Persia and Greece. The feet are the rival Ptolemaic and Seleucid kingdoms. The book reached its final form in the 160s BC, so most of this is history told as prophecy.",
+        "links": [
+          {
+            "element": "head_gold",
+            "event": "daniels-dream-interpretation",
+            "status": "complete"
+          },
+          {
+            "element": "chest_silver",
+            "event": "fall-of-babylon",
+            "status": "partial",
+            "note": "In this reading the second kingdom is Media alone"
+          },
+          {
+            "element": "legs_iron",
+            "event": "alexander-the-great-conquers-persia",
+            "status": "complete"
+          }
+        ],
+        "spans": []
+      }
+    ]
+  },
+  {
+    "reference": "Daniel 7:1-28",
+    "prophet": "Daniel",
+    "year_declared": -553,
+    "prophecy_type": "kingdom_succession",
+    "scope": "international",
+    "text": "Four beasts rise from the sea. A little horn on the fourth speaks against the Most High and wears out the saints for a time, times and half a time, until judgment is given.",
+    "elements": [
+      {
+        "id": "lion",
+        "description": "Lion with eagle's wings",
+        "keywords": [
+          "babylon"
+        ]
+      },
+      {
+        "id": "bear",
+        "description": "Bear raised on one side",
+        "keywords": [
+          "persia",
+          "medes"
+        ]
+      },
+      {
+        "id": "leopard",
+        "description": "Leopard with four heads",
+        "keywords": [
+          "greece",
+          "alexander"
+        ]
+      },
+      {
+        "id": "fourth_beast",
+        "description": "Terrible beast with ten horns",
+        "keywords": [
+          "rome",
+          "roman"
+        ]
+      },
+      {
+        "id": "little_horn",
+        "description": "Little horn, for a time, times and half a time",
+        "keywords": [
+          "persecution"
+        ]
+      },
+      {
+        "id": "judgment",
+        "description": "Judgment, and the kingdom given to the Son of man",
+        "keywords": [
+          "judgment"
+        ]
+      }
+    ],
+    "interpretations": [
+      {
+        "tradition": "Historicist",
+        "source": "smith_daniel",
+        "summary": "The four beasts repeat the four kingdoms of Daniel 2. The little horn is the papacy, ruling for 1260 years, a day standing for a year.",
+        "links": [
+          {
+            "element": "lion",
+            "event": "daniels-dream-interpretation",
+            "status": "complete"
+          },
+          {
+            "element": "bear",
+            "event": "fall-of-babylon",
+            "status": "complete"
+          },
+          {
+            "element": "leopard",
+            "event": "alexander-the-great-conquers-persia",
+            "status": "complete"
+          },
+          {
+            "element": "fourth_beast",
+            "event": "roman-conquest-of-judea",
+            "status": "complete"
+          },
+          {
+            "element": "little_horn",
+            "event": "ostrogoths-lift-the-siege-of-rome",
+            "status": "complete",
+            "note": "Start of the 1260 years"
+          },
+          {
+            "element": "little_horn",
+            "event": "french-troops-capture-pope-pius-vi",
+            "status": "complete",
+            "note": "End of the 1260 years"
+          }
+        ],
+        "spans": [
+          {
+            "label": "Papal supremacy",
+            "start_year": 538,
+            "end_year": 1798,
+            "years": 1260
+          }
+        ]
+      },
+      {
+        "tradition": "Critical scholarship",
+        "source": "collins",
+        "summary": "Babylon, Media, Persia and Greece. The little horn is Antiochus IV, who persecuted the Jews for about three and a half years.",
+        "links": [
+          {
+            "element": "lion",
+            "event": "daniels-dream-interpretation",
+            "status": "complete"
+          },
+          {
+            "element": "fourth_beast",
+            "event": "alexander-the-great-conquers-persia",
+            "status": "complete"
+          },
+          {
+            "element": "little_horn",
+            "event": "desecration-of-the-temple-by-antiochus-iv",
+            "status": "complete"
+          }
+        ],
+        "spans": [
+          {
+            "label": "Persecution under Antiochus IV",
+            "start_year": -167,
+            "end_year": -164,
+            "years": 3,
+            "note": "The text's three and a half times; the desecration itself lasted three years"
+          }
+        ]
+      },
+      {
+        "tradition": "Dispensational",
+        "source": "hoehner",
+        "summary": "The first three beasts are Babylon, Medo-Persia and Greece and the fourth is Rome. The little horn is a future Antichrist.",
+        "links": [
+          {
+            "element": "lion",
+            "event": "daniels-dream-interpretation",
+            "status": "complete"
+          },
+          {
+            "element": "bear",
+            "event": "fall-of-babylon",
+            "status": "complete"
+          },
+          {
+            "element": "leopard",
+            "event": "alexander-the-great-conquers-persia",
+            "status": "complete"
+          },
+          {
+            "element": "fourth_beast",
+            "event": "roman-conquest-of-judea",
+            "status": "complete"
+          }
+        ],
+        "spans": []
+      }
+    ]
+  },
+  {
+    "reference": "Daniel 8:1-14",
+    "prophet": "Daniel",
+    "year_declared": -551,
+    "prophecy_type": "sanctuary",
+    "scope": "international",
+    "text": "A ram is broken by a goat. From one of the goat's four horns a little horn grows and takes away the daily sacrifice. The sanctuary is to be cleansed after 2300 days.",
+    "elements": [
+      {
+        "id": "ram",
+        "description": "Ram with two horns",
+        "keywords": [
+          "persia",
+          "medes"
+        ]
+      },
+      {
+        "id": "goat",
+        "description": "Goat with one great horn",
+        "keywords": [
+          "greece",
+          "alexander"
+        ]
+      },
+      {
+        "id": "horn_sanctuary",
+        "description": "Little horn takes away the daily sacrifice",
+        "keywords": [
+          "temple",
+          "sacrifice"
+        ]
+      },
+      {
+        "id": "days_2300",
+        "description": "Sanctuary cleansed after 2300 days",
+        "keywords": [
+          "temple",
+          "cleanses"
+        ]
+      }
+    ],
+    "interpretations": [
+      {
+        "tradition": "Ussher",
+        "source": "ussher",
+        "summary": "The ram is Persia and the goat Alexander. The horn is Antiochus, who brought great misery on the Jews (entry 915).",
+        "links": [
+          {
+            "element": "ram",
+            "event": "fall-of-babylon",
+            "status": "complete"
+          },
+          {
+            "element": "goat",
+            "event": "alexander-the-great-conquers-persia",
+            "status": "complete"
+          },
+          {
+            "element": "horn_sanctuary",
+            "event": "desecration-of-the-temple-by-antiochus-iv",
+            "status": "complete"
+          },
+          {
+            "element": "days_2300",
+            "event": "rededication-of-the-temple",
+            "status": "complete"
+          }
+        ],
+        "spans": []
+      },
+      {
+        "tradition": "Historicist",
+        "source": "miller",
+        "summary": "The 2300 days are years, counted from the decree of Artaxerxes. Miller expected Christ's return at their end; Seventh-day Adventists see a judgment in heaven beginning then.",
+        "links": [
+          {
+            "element": "ram",
+            "event": "fall-of-babylon",
+            "status": "complete"
+          },
+          {
+            "element": "goat",
+            "event": "alexander-the-great-conquers-persia",
+            "status": "complete"
+          },
+          {
+            "element": "days_2300",
+            "event": "great-disappointment",
+            "status": "complete"
+          }
+        ],
+        "spans": [
+          {
+            "label": "2300 days as years",
+            "start_year": -457,
+            "end_year": 1844,
+            "years": 2300
+          }
+        ]
+      },
+      {
+        "tradition": "Critical scholarship",
+        "source": "collins",
+        "summary": "The horn is Antiochus IV. The 2300 evenings and mornings are 1150 days, close to the time the temple was defiled.",
+        "links": [
+          {
+            "element": "ram",
+            "event": "fall-of-babylon",
+            "status": "complete"
+          },
+          {
+            "element": "goat",
+            "event": "alexander-the-great-conquers-persia",
+            "status": "complete"
+          },
+          {
+            "element": "horn_sanctuary",
+            "event": "desecration-of-the-temple-by-antiochus-iv",
+            "status": "complete"
+          },
+          {
+            "element": "days_2300",
+            "event": "rededication-of-the-temple",
+            "status": "complete"
+          }
+        ],
+        "spans": [
+          {
+            "label": "The temple defiled",
+            "start_year": -167,
+            "end_year": -164,
+            "years": 3,
+            "note": "1150 days is a little over three years"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "reference": "Daniel 9:24-27",
+    "prophet": "Daniel",
+    "year_declared": -538,
+    "prophecy_type": "messianic_timeline",
+    "scope": "national",
+    "text": "Seventy weeks are set for the people and the holy city: seven and sixty-two weeks from the command to rebuild Jerusalem to the anointed one, who is then cut off. The city and sanctuary are destroyed. A covenant is confirmed for one week.",
+    "elements": [
+      {
+        "id": "decree",
+        "description": "Command to restore and build Jerusalem",
+        "keywords": [
+          "artaxerxes",
+          "decree"
+        ]
+      },
+      {
+        "id": "anointed",
+        "description": "Sixty-nine weeks to the anointed one",
+        "keywords": [
+          "messiah",
+          "baptized"
+        ]
+      },
+      {
+        "id": "cut_off",
+        "description": "The anointed one cut off",
+        "keywords": [
+          "crucified"
+        ]
+      },
+      {
+        "id": "city_destroyed",
+        "description": "City and sanctuary destroyed",
+        "keywords": [
+          "temple",
+          "jerusalem"
+        ]
+      },
+      {
+        "id": "last_week",
+        "description": "Covenant confirmed for one week",
+        "keywords": [
+          "covenant"
+        ]
+      }
+    ],
+    "interpretations": [
+      {
+        "tradition": "Ussher",
+        "source": "ussher",
+        "summary": "The weeks begin in Artaxerxes' 20th year, when Nehemiah is sent to Jerusalem, which Ussher places in 454 BC (entry 1227). Christ dies in the middle of the last week.",
+        "links": [
+          {
+            "element": "decree",
+            "event": "nehemiah-rebuilds-walls",
+            "status": "complete"
+          },
+          {
+            "element": "cut_off",
+            "event": "crucifixion-and-resurrection",
+            "status": "complete"
+          },
+          {
+            "element": "city_destroyed",
+            "event": "destruction-of-jerusalem-by-rome",
+            "status": "complete"
+          }
+        ],
+        "spans": [
+          {
+            "label": "Sixty-nine weeks, 454 BC to the ministry of Christ",
+            "start_year": -454,
+            "end_year": 30,
+            "years": 483
+          },
+          {
+            "label": "Seventy weeks",
+            "start_year": -454,
+            "end_year": 37,
+            "years": 490
+          }
+        ]
+      },
+      {
+        "tradition": "Historicist",
+        "source": "smith_daniel",
+        "summary": "The weeks begin with the decree of Artaxerxes' 7th year, taken as 457 BC. The 69 weeks reach the baptism, Christ dies three and a half years later, and the last week ends with the gospel going to the Gentiles.",
+        "links": [
+          {
+            "element": "decree",
+            "event": "ezra-returns-to-jerusalem",
+            "status": "complete"
+          },
+          {
+            "element": "anointed",
+            "event": "baptism-of-jesus",
+            "status": "complete"
+          },
+          {
+            "element": "cut_off",
+            "event": "crucifixion-and-resurrection",
+            "status": "complete"
+          },
+          {
+            "element": "city_destroyed",
+            "event": "destruction-of-jerusalem-by-rome",
+            "status": "complete"
+          },
+          {
+            "element": "last_week",
+            "event": "conversion-of-saul-paul",
+            "status": "partial",
+            "note": "The usual end point is the stoning of Stephen, dated AD 34"
+          }
+        ],
+        "spans": [
+          {
+            "label": "Sixty-nine weeks",
+            "start_year": -457,
+            "end_year": 27,
+            "years": 483
+          },
+          {
+            "label": "Seventy weeks",
+            "start_year": -457,
+            "end_year": 34,
+            "years": 490
+          }
+        ]
+      },
+      {
+        "tradition": "Dispensational",
+        "source": "hoehner",
+        "summary": "The weeks begin in 444 BC and are counted in years of 360 days, reaching Palm Sunday in AD 33. The last week is still future.",
+        "links": [
+          {
+            "element": "decree",
+            "event": "nehemiah-rebuilds-walls",
+            "status": "complete"
+          },
+          {
+            "element": "cut_off",
+            "event": "crucifixion-and-resurrection",
+            "status": "complete"
+          },
+          {
+            "element": "city_destroyed",
+            "event": "destruction-of-jerusalem-by-rome",
+            "status": "complete"
+          }
+        ],
+        "spans": [
+          {
+            "label": "Sixty-nine weeks of 360-day years",
+            "start_year": -444,
+            "end_year": 33,
+            "years": 476,
+            "note": "483 years of 360 days are about 476 solar years"
+          }
+        ]
+      },
+      {
+        "tradition": "Critical scholarship",
+        "source": "collins",
+        "summary": "The count is symbolic and ends with Antiochus IV. The anointed one cut off is the high priest Onias III, killed about 171 BC.",
+        "links": [
+          {
+            "element": "city_destroyed",
+            "event": "desecration-of-the-temple-by-antiochus-iv",
+            "status": "partial",
+            "note": "The sanctuary was defiled, not destroyed"
+          }
+        ],
+        "spans": [
+          {
+            "label": "Last week",
+            "start_year": -171,
+            "end_year": -164,
+            "years": 7
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "reference": "Daniel 12:5-7",
+    "prophet": "Daniel",
+    "year_declared": -536,
+    "prophecy_type": "time_period",
+    "scope": "international",
+    "text": "The wonders will last for a time, times and a half, when the scattering of the power of the holy people is finished.",
+    "elements": [
+      {
+        "id": "time_times_half",
+        "description": "A time, times and a half",
+        "keywords": [
+          "persecution"
+        ]
+      }
+    ],
+    "interpretations": [
+      {
+        "tradition": "Historicist",
+        "source": "smith_daniel",
+        "summary": "The same 1260 years as Daniel 7.",
+        "links": [
+          {
+            "element": "time_times_half",
+            "event": "ostrogoths-lift-the-siege-of-rome",
+            "status": "complete",
+            "note": "Start of the 1260 years"
+          },
+          {
+            "element": "time_times_half",
+            "event": "french-troops-capture-pope-pius-vi",
+            "status": "complete",
+            "note": "End of the 1260 years"
+          }
+        ],
+        "spans": [
+          {
+            "label": "Papal supremacy",
+            "start_year": 538,
+            "end_year": 1798,
+            "years": 1260
+          }
+        ]
+      },
+      {
+        "tradition": "Critical scholarship",
+        "source": "collins",
+        "summary": "The persecution under Antiochus IV.",
+        "links": [
+          {
+            "element": "time_times_half",
+            "event": "desecration-of-the-temple-by-antiochus-iv",
+            "status": "complete"
+          }
+        ],
+        "spans": []
+      }
+    ]
+  },
+  {
+    "reference": "Isaiah 53:1-12",
+    "prophet": "Isaiah",
+    "year_declared": -700,
+    "prophecy_type": "servant",
+    "scope": "international",
+    "text": "The servant is despised, wounded for the transgressions of others, silent before his killers and buried with the rich. He bears the sin of many.",
+    "elements": [
+      {
+        "id": "despised",
+        "description": "Despised and rejected",
+        "keywords": [
+          "rejected"
+        ]
+      },
+      {
+        "id": "wounded",
+        "description": "Wounded for transgressions",
+        "keywords": [
+          "sacrifice"
+        ]
+      },
+      {
+        "id": "silent",
+        "description": "Silent like a lamb",
+        "keywords": [
+          "silent"
+        ]
+      },
+      {
+        "id": "burial",
+        "description": "Grave with the wicked and the rich",
+        "keywords": [
+          "burial"
+        ]
+      },
+      {
+        "id": "many",
+        "description": "Makes many righteous",
+        "keywords": [
+          "righteous"
+        ]
+      }
+    ],
+    "interpretations": [
+      {
+        "tradition": "Christian",
+        "source": "kjv",
+        "summary": "The servant is Jesus. The New Testament applies the chapter to him directly (Acts 8:32-35; 1 Peter 2:22-25).",
+        "links": [
+          {
+            "element": "despised",
+            "event": "crucifixion-and-resurrection",
+            "status": "complete"
+          },
+          {
+            "element": "wounded",
+            "event": "crucifixion-and-resurrection",
+            "status": "complete"
+          },
+          {
+            "element": "silent",
+            "event": "crucifixion-and-resurrection",
+            "status": "complete"
+          },
+          {
+            "element": "burial",
+            "event": "crucifixion-and-resurrection",
+            "status": "complete"
+          },
+          {
+            "element": "many",
+            "event": "pentecost",
+            "status": "partial"
+          }
+        ],
+        "spans": []
+      },
+      {
+        "tradition": "Jewish",
+        "source": "rashi",
+        "summary": "The servant is the people of Israel, suffering among the nations.",
+        "links": [],
+        "spans": []
+      },
+      {
+        "tradition": "Critical scholarship",
+        "source": "blenkinsopp",
+        "summary": "The servant is a prophetic figure of the exile, remembered by his disciples.",
+        "links": [],
+        "spans": []
+      }
+    ]
+  },
+  {
+    "reference": "Isaiah 44:28-45:1",
+    "prophet": "Isaiah",
+    "year_declared": -700,
+    "prophecy_type": "restoration",
+    "scope": "national",
+    "text": "Cyrus is named as the shepherd who will order Jerusalem and the temple rebuilt.",
+    "elements": [
+      {
+        "id": "cyrus_named",
+        "description": "Cyrus named",
+        "keywords": [
+          "cyrus"
+        ]
+      },
+      {
+        "id": "temple_foundation",
+        "description": "Order to lay the temple's foundation",
+        "keywords": [
+          "temple",
+          "decree"
+        ]
+      }
+    ],
+    "interpretations": [
+      {
+        "tradition": "Traditional",
+        "source": "ussher",
+        "summary": "Isaiah names Cyrus long before his birth. Ussher records the fulfilment in entry 949.",
+        "links": [
+          {
+            "element": "cyrus_named",
+            "event": "fall-of-babylon",
+            "status": "complete"
+          },
+          {
+            "element": "temple_foundation",
+            "event": "decree-of-cyrus",
+            "status": "complete"
+          }
+        ],
+        "spans": []
+      },
+      {
+        "tradition": "Critical scholarship",
+        "source": "blenkinsopp",
+        "summary": "Isaiah 40-55 was written during the exile, about 550 to 540 BC, when Cyrus was already conquering.",
+        "links": [
+          {
+            "element": "cyrus_named",
+            "event": "fall-of-babylon",
+            "status": "complete"
+          },
+          {
+            "element": "temple_foundation",
+            "event": "decree-of-cyrus",
+            "status": "complete"
+          }
+        ],
+        "spans": []
+      }
+    ]
+  },
+  {
+    "reference": "Jeremiah 25:8-14",
+    "prophet": "Jeremiah",
+    "year_declared": -605,
+    "prophecy_type": "judgment",
+    "scope": "national",
+    "text": "Judah and the nations will serve the king of Babylon seventy years. Then Babylon itself is punished.",
+    "elements": [
+      {
+        "id": "servitude",
+        "description": "Seventy years of serving Babylon",
+        "keywords": [
+          "babylon"
+        ]
+      },
+      {
+        "id": "babylon_punished",
+        "description": "Babylon punished",
+        "keywords": [
+          "babylon"
+        ]
+      },
+      {
+        "id": "desolation",
+        "description": "The land made desolate",
+        "keywords": [
+          "jerusalem"
+        ]
+      }
+    ],
+    "interpretations": [
+      {
+        "tradition": "Ussher",
+        "source": "ussher",
+        "summary": "Seventy years from the first captives under Jehoiakim to the decree of Cyrus (entries 774 and 949).",
+        "links": [
+          {
+            "element": "servitude",
+            "event": "first-babylonian-siege",
+            "status": "complete"
+          },
+          {
+            "element": "babylon_punished",
+            "event": "fall-of-babylon",
+            "status": "complete"
+          },
+          {
+            "element": "desolation",
+            "event": "fall-of-jerusalem",
+            "status": "complete"
+          }
+        ],
+        "spans": [
+          {
+            "label": "Captivity",
+            "start_year": -607,
+            "end_year": -537,
+            "years": 70
+          }
+        ]
+      },
+      {
+        "tradition": "Babylonian supremacy",
+        "source": "finegan",
+        "summary": "Seventy years from the fall of the last Assyrian capital in 609 BC to the fall of Babylon.",
+        "links": [
+          {
+            "element": "babylon_punished",
+            "event": "fall-of-babylon",
+            "status": "complete"
+          },
+          {
+            "element": "desolation",
+            "event": "fall-of-jerusalem",
+            "status": "complete"
+          }
+        ],
+        "spans": [
+          {
+            "label": "Babylonian rule",
+            "start_year": -609,
+            "end_year": -539,
+            "years": 70
+          }
+        ]
+      },
+      {
+        "tradition": "Temple in ruins",
+        "source": "finegan",
+        "summary": "Seventy years, in round numbers, from the burning of the temple to its completion, as Zechariah 1:12 counts them.",
+        "links": [
+          {
+            "element": "servitude",
+            "event": "fall-of-jerusalem",
+            "status": "complete"
+          },
+          {
+            "element": "babylon_punished",
+            "event": "fall-of-babylon",
+            "status": "complete"
+          }
+        ],
+        "spans": [
+          {
+            "label": "Temple in ruins",
+            "start_year": -586,
+            "end_year": -516,
+            "years": 70
+          }
+        ]
+      }
+    ]
+  }
+]

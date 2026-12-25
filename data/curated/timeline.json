@@ -1,0 +1,2635 @@
+[
+  {
+    "slug": "creation",
+    "name": "Creation",
+    "description": "Creation of the world according to Biblical chronology",
+    "era": "creation_to_flood",
+    "event_type": "religious",
+    "bible": [
+      "Genesis 1-2"
+    ],
+    "dates": {
+      "ussher": {
+        "year": -4004,
+        "annals_entry": 1,
+        "source": "ussher"
+      }
+    },
+    "patterns": [],
+    "evidence": [
+      {
+        "statement": "Radiometric dating puts the Earth's age at about 4.5 billion years. Mainstream science does not support a creation in 4004 BC."
+      }
+    ],
+    "interpretations": []
+  },
+  {
+    "slug": "fall-of-man",
+    "name": "Fall of Man",
+    "description": "Adam and Eve's disobedience; introduction of sin and death",
+    "era": "creation_to_flood",
+    "event_type": "religious",
+    "bible": [
+      "Genesis 3"
+    ],
+    "dates": {
+      "ussher": {
+        "year": -4004,
+        "annals_entry": 10,
+        "source": "ussher"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "murder-of-abel",
+    "name": "Murder of Abel",
+    "description": "Cain murders Abel; first human death by violence",
+    "era": "creation_to_flood",
+    "event_type": "social",
+    "bible": [
+      "Genesis 4:8"
+    ],
+    "dates": {
+      "ussher": {
+        "year": -3874,
+        "annals_entry": 13,
+        "source": "ussher"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "the-flood",
+    "name": "The Flood",
+    "description": "Global flood; divine judgment on pre-flood civilization",
+    "era": "creation_to_flood",
+    "event_type": "natural",
+    "bible": [
+      "Genesis 6-9"
+    ],
+    "dates": {
+      "ussher": {
+        "year": -2349,
+        "year_end": -2348,
+        "annals_entry": 38,
+        "source": "ussher"
+      }
+    },
+    "patterns": [
+      "moral_decay_judgment"
+    ],
+    "evidence": [
+      {
+        "statement": "Mesopotamian flood stories, such as tablet XI of the Epic of Gilgamesh, share many details. Geology shows no worldwide flood in the third millennium BC, and Egyptian history runs through Ussher's date without a break.",
+        "source": "cos"
+      }
+    ],
+    "interpretations": []
+  },
+  {
+    "slug": "tower-of-babel",
+    "name": "Tower of Babel",
+    "description": "Dispersion of nations; confusion of languages",
+    "era": "flood_to_abraham",
+    "event_type": "social",
+    "bible": [
+      "Genesis 11:1-9"
+    ],
+    "dates": {
+      "ussher": {
+        "year": -2247,
+        "annals_entry": 47,
+        "source": "ussher"
+      }
+    },
+    "patterns": [
+      "pride_fall"
+    ],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "call-of-abraham",
+    "name": "Call of Abraham",
+    "description": "God calls Abram to leave Ur; Abrahamic covenant established",
+    "era": "patriarchs",
+    "event_type": "religious",
+    "bible": [
+      "Genesis 12:1-3"
+    ],
+    "dates": {
+      "ussher": {
+        "year": -1921,
+        "annals_entry": 71,
+        "source": "ussher"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": [
+      {
+        "tradition": "Christian",
+        "statement": "Paul reads the promise to all nations as the gospel announced in advance (Galatians 3:8).",
+        "source": "kjv",
+        "citation": "Galatians 3:8"
+      }
+    ]
+  },
+  {
+    "slug": "destruction-of-sodom-and-gomorrah",
+    "name": "Destruction of Sodom and Gomorrah",
+    "description": "Divine judgment on cities of the plain",
+    "era": "patriarchs",
+    "event_type": "natural",
+    "bible": [
+      "Genesis 19"
+    ],
+    "dates": {
+      "ussher": {
+        "year": -1897,
+        "annals_entry": 82,
+        "source": "ussher"
+      }
+    },
+    "patterns": [
+      "moral_decay_judgment"
+    ],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "sacrifice-of-isaac-akedah",
+    "name": "Sacrifice of Isaac (Akedah)",
+    "description": "God tests Abraham; provision of ram",
+    "era": "patriarchs",
+    "event_type": "religious",
+    "bible": [
+      "Genesis 22"
+    ],
+    "dates": {
+      "ussher": {
+        "year": -1871,
+        "annals_entry": 91,
+        "source": "ussher"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": [
+      {
+        "tradition": "Christian",
+        "statement": "Read as a figure of the sacrifice of Christ (Hebrews 11:17-19).",
+        "source": "kjv",
+        "citation": "Hebrews 11:17-19"
+      }
+    ]
+  },
+  {
+    "slug": "jacobs-ladder-vision",
+    "name": "Jacob's Ladder Vision",
+    "description": "Jacob dreams of ladder to heaven; covenant reaffirmed",
+    "era": "patriarchs",
+    "event_type": "prophetic",
+    "bible": [
+      "Genesis 28:10-22"
+    ],
+    "dates": {
+      "ussher": {
+        "year": -1760,
+        "annals_entry": 111,
+        "source": "ussher"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "joseph-sold-into-egypt",
+    "name": "Joseph Sold into Egypt",
+    "description": "Joseph's brothers sell him to Midianite traders",
+    "era": "patriarchs",
+    "event_type": "social",
+    "bible": [
+      "Genesis 37"
+    ],
+    "dates": {
+      "ussher": {
+        "year": -1728,
+        "annals_entry": 128,
+        "source": "ussher"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "joseph-becomes-vizier-of-egypt",
+    "name": "Joseph Becomes Vizier of Egypt",
+    "description": "Joseph elevated to second-in-command under Pharaoh",
+    "era": "patriarchs",
+    "event_type": "political",
+    "bible": [
+      "Genesis 41:37-45"
+    ],
+    "dates": {
+      "ussher": {
+        "year": -1715,
+        "annals_entry": 131,
+        "source": "ussher"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "jacobs-family-migrates-to-egypt",
+    "name": "Jacob's Family Migrates to Egypt",
+    "description": "70 Israelites settle in Goshen during famine",
+    "era": "patriarchs",
+    "event_type": "social",
+    "bible": [
+      "Genesis 46-47"
+    ],
+    "dates": {
+      "ussher": {
+        "year": -1706,
+        "annals_entry": 138,
+        "source": "ussher"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "israelite-enslavement-begins",
+    "name": "Israelite Enslavement Begins",
+    "description": "A new king who did not know Joseph puts the Israelites to forced labour",
+    "era": "egyptian_bondage",
+    "event_type": "political",
+    "bible": [
+      "Exodus 1:8-14"
+    ],
+    "dates": {
+      "ussher": {
+        "year": -1577,
+        "annals_entry": 159,
+        "source": "ussher"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "birth-of-moses",
+    "name": "Birth of Moses",
+    "description": "Moses born during infanticide decree",
+    "era": "egyptian_bondage",
+    "event_type": "religious",
+    "bible": [
+      "Exodus 2:1-10"
+    ],
+    "dates": {
+      "ussher": {
+        "year": -1571,
+        "annals_entry": 163,
+        "source": "ussher"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "moses-flees-to-midian",
+    "name": "Moses Flees to Midian",
+    "description": "Moses kills Egyptian, flees to desert",
+    "era": "egyptian_bondage",
+    "event_type": "social",
+    "bible": [
+      "Exodus 2:11-15"
+    ],
+    "dates": {
+      "ussher": {
+        "year": -1531,
+        "annals_entry": 168,
+        "source": "ussher"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "burning-bush-encounter",
+    "name": "Burning Bush Encounter",
+    "description": "God commissions Moses to deliver Israel",
+    "era": "egyptian_bondage",
+    "event_type": "prophetic",
+    "bible": [
+      "Exodus 3-4"
+    ],
+    "dates": {
+      "ussher": {
+        "year": -1491,
+        "annals_entry": 172,
+        "source": "ussher"
+      },
+      "modern": {
+        "year": -1446,
+        "year_min": -1446,
+        "year_max": -1200,
+        "basis": "Proposals run from about 1446 BC, counting back from 1 Kings 6:1, to about 1200 BC",
+        "source": "kitchen"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "the-exodus",
+    "name": "The Exodus",
+    "description": "Israelites depart Egypt after tenth plague",
+    "era": "exodus_to_judges",
+    "event_type": "political",
+    "bible": [
+      "Exodus 12-14"
+    ],
+    "dates": {
+      "ussher": {
+        "year": -1491,
+        "annals_entry": 190,
+        "source": "ussher"
+      },
+      "modern": {
+        "year": -1446,
+        "year_min": -1446,
+        "year_max": -1200,
+        "basis": "Proposals run from about 1446 BC, counting back from 1 Kings 6:1, to about 1200 BC",
+        "source": "kitchen"
+      }
+    },
+    "patterns": [],
+    "evidence": [
+      {
+        "statement": "No known Egyptian record mentions the Exodus. The Merneptah Stele (about 1208 BC) is the earliest text to name Israel, already in Canaan.",
+        "source": "cos",
+        "citation": "Merneptah Stele"
+      }
+    ],
+    "interpretations": []
+  },
+  {
+    "slug": "red-sea-crossing",
+    "name": "Red Sea Crossing",
+    "description": "Israelites cross on dry ground; Egyptian army destroyed",
+    "era": "exodus_to_judges",
+    "event_type": "military",
+    "bible": [
+      "Exodus 14:21-31"
+    ],
+    "dates": {
+      "ussher": {
+        "year": -1491,
+        "annals_entry": 190,
+        "source": "ussher"
+      },
+      "modern": {
+        "year": -1446,
+        "year_min": -1446,
+        "year_max": -1200,
+        "basis": "Proposals run from about 1446 BC, counting back from 1 Kings 6:1, to about 1200 BC",
+        "source": "kitchen"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "giving-of-the-law-at-sinai",
+    "name": "Giving of the Law at Sinai",
+    "description": "Ten Commandments and Mosaic Law received",
+    "era": "exodus_to_judges",
+    "event_type": "religious",
+    "bible": [
+      "Exodus 19-24"
+    ],
+    "dates": {
+      "ussher": {
+        "year": -1491,
+        "annals_entry": 193,
+        "source": "ussher"
+      },
+      "modern": {
+        "year": -1446,
+        "year_min": -1446,
+        "year_max": -1200,
+        "basis": "Proposals run from about 1446 BC, counting back from 1 Kings 6:1, to about 1200 BC",
+        "source": "kitchen"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "golden-calf-apostasy",
+    "name": "Golden Calf Apostasy",
+    "description": "Israel worships golden calf; covenant broken immediately",
+    "era": "exodus_to_judges",
+    "event_type": "religious",
+    "bible": [
+      "Exodus 32"
+    ],
+    "dates": {
+      "ussher": {
+        "year": -1491,
+        "annals_entry": 199,
+        "source": "ussher"
+      },
+      "modern": {
+        "year": -1446,
+        "year_min": -1446,
+        "year_max": -1200,
+        "basis": "Proposals run from about 1446 BC, counting back from 1 Kings 6:1, to about 1200 BC",
+        "source": "kitchen"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "wilderness-wandering-begins",
+    "name": "Wilderness Wandering Begins",
+    "description": "Israel condemned to 40 years in wilderness",
+    "era": "exodus_to_judges",
+    "event_type": "social",
+    "bible": [
+      "Numbers 14"
+    ],
+    "dates": {
+      "ussher": {
+        "year": -1490,
+        "year_end": -1451,
+        "annals_entry": 239,
+        "source": "ussher"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "conquest-of-canaan-begins",
+    "name": "Conquest of Canaan Begins",
+    "description": "Joshua leads Israel across Jordan; Jericho falls",
+    "era": "exodus_to_judges",
+    "event_type": "military",
+    "bible": [
+      "Joshua 1-12"
+    ],
+    "dates": {
+      "ussher": {
+        "year": -1451,
+        "year_end": -1445,
+        "annals_entry": 312,
+        "source": "ussher"
+      },
+      "modern": {
+        "year": -1406,
+        "year_min": -1406,
+        "year_max": -1160,
+        "basis": "Forty years after the Exodus, whichever date is taken",
+        "source": "kitchen"
+      }
+    },
+    "patterns": [],
+    "evidence": [
+      {
+        "statement": "Hazor shows a great destruction in the 13th century BC. At Jericho and Ai the archaeology is hard to match with the book of Joshua at any proposed date.",
+        "source": "finkelstein"
+      }
+    ],
+    "interpretations": []
+  },
+  {
+    "slug": "death-of-joshua",
+    "name": "Death of Joshua",
+    "description": "Joshua dies; judges period begins",
+    "era": "exodus_to_judges",
+    "event_type": "political",
+    "bible": [
+      "Joshua 24:29"
+    ],
+    "dates": {
+      "ussher": {
+        "year": -1443,
+        "annals_entry": 340,
+        "source": "ussher"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "anointing-of-saul",
+    "name": "Anointing of Saul",
+    "description": "Saul anointed as first king of Israel",
+    "era": "united_monarchy",
+    "event_type": "political",
+    "bible": [
+      "1 Samuel 10"
+    ],
+    "dates": {
+      "ussher": {
+        "year": -1095,
+        "annals_entry": 391,
+        "source": "ussher"
+      },
+      "modern": {
+        "year": -1050,
+        "year_min": -1060,
+        "year_max": -1020,
+        "basis": "Counted back from the division of the kingdom",
+        "source": "kitchen"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "david-anointed-by-samuel",
+    "name": "David Anointed by Samuel",
+    "description": "Young David anointed as future king",
+    "era": "united_monarchy",
+    "event_type": "prophetic",
+    "bible": [
+      "1 Samuel 16:1-13"
+    ],
+    "dates": {
+      "ussher": {
+        "year": -1063,
+        "annals_entry": 395,
+        "source": "ussher"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "david-defeats-goliath",
+    "name": "David Defeats Goliath",
+    "description": "David kills Philistine champion with sling",
+    "era": "united_monarchy",
+    "event_type": "military",
+    "bible": [
+      "1 Samuel 17"
+    ],
+    "dates": {
+      "ussher": {
+        "year": -1063,
+        "source": "ussher",
+        "basis": "Ussher has no separate entry; placed with the anointing of David"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "death-of-saul",
+    "name": "Death of Saul",
+    "description": "Saul dies in battle against Philistines",
+    "era": "united_monarchy",
+    "event_type": "military",
+    "bible": [
+      "1 Samuel 31"
+    ],
+    "dates": {
+      "ussher": {
+        "year": -1055,
+        "annals_entry": 405,
+        "source": "ussher"
+      },
+      "modern": {
+        "year": -1010,
+        "year_min": -1015,
+        "year_max": -1005,
+        "basis": "Counted back from the division of the kingdom",
+        "source": "kitchen"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "david-becomes-king",
+    "name": "David Becomes King",
+    "description": "David crowned king of Judah, then all Israel",
+    "era": "united_monarchy",
+    "event_type": "political",
+    "bible": [
+      "2 Samuel 2:4",
+      "2 Samuel 5:3"
+    ],
+    "dates": {
+      "ussher": {
+        "year": -1055,
+        "annals_entry": 408,
+        "source": "ussher"
+      },
+      "modern": {
+        "year": -1010,
+        "year_min": -1015,
+        "year_max": -1005,
+        "basis": "Counted back from the division of the kingdom",
+        "source": "kitchen"
+      }
+    },
+    "patterns": [],
+    "evidence": [
+      {
+        "statement": "The Tel Dan Stele (9th century BC) speaks of the \"House of David\", the earliest reference to David outside the Bible.",
+        "source": "cos",
+        "citation": "Tel Dan Stele"
+      }
+    ],
+    "interpretations": []
+  },
+  {
+    "slug": "capture-of-jerusalem",
+    "name": "Capture of Jerusalem",
+    "description": "David conquers Jerusalem; makes it capital",
+    "era": "united_monarchy",
+    "event_type": "military",
+    "bible": [
+      "2 Samuel 5:6-10"
+    ],
+    "dates": {
+      "ussher": {
+        "year": -1048,
+        "annals_entry": 418,
+        "source": "ussher"
+      },
+      "modern": {
+        "year": -1003,
+        "year_min": -1008,
+        "year_max": -995,
+        "basis": "Seven years into David's reign",
+        "source": "kitchen"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "davidic-covenant",
+    "name": "Davidic Covenant",
+    "description": "God promises David an eternal dynasty",
+    "era": "united_monarchy",
+    "event_type": "prophetic",
+    "bible": [
+      "2 Samuel 7:12-16"
+    ],
+    "dates": {
+      "ussher": {
+        "year": -1044,
+        "annals_entry": 428,
+        "source": "ussher"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": [
+      {
+        "tradition": "Christian",
+        "statement": "The eternal throne is applied to Jesus (Luke 1:32-33; Acts 2:30).",
+        "source": "kjv",
+        "citation": "Luke 1:32-33"
+      }
+    ]
+  },
+  {
+    "slug": "davids-sin-with-bathsheba",
+    "name": "David's Sin with Bathsheba",
+    "description": "David commits adultery and murder; prophetic rebuke",
+    "era": "united_monarchy",
+    "event_type": "social",
+    "bible": [
+      "2 Samuel 11-12"
+    ],
+    "dates": {
+      "ussher": {
+        "year": -1035,
+        "annals_entry": 433,
+        "source": "ussher"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "solomon-becomes-king",
+    "name": "Solomon Becomes King",
+    "description": "Solomon succeeds David as king",
+    "era": "united_monarchy",
+    "event_type": "political",
+    "bible": [
+      "1 Kings 1-2"
+    ],
+    "dates": {
+      "ussher": {
+        "year": -1015,
+        "annals_entry": 457,
+        "source": "ussher"
+      },
+      "modern": {
+        "year": -970,
+        "year_min": -972,
+        "year_max": -965,
+        "basis": "Counted back from the division of the kingdom",
+        "source": "thiele"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "foundation-of-solomons-temple",
+    "name": "Foundation of Solomon's Temple",
+    "description": "Solomon begins the temple in the fourth year of his reign, said to be the 480th year after the Exodus",
+    "era": "united_monarchy",
+    "event_type": "religious",
+    "bible": [
+      "1 Kings 6:1"
+    ],
+    "dates": {
+      "ussher": {
+        "year": -1012,
+        "annals_entry": 465,
+        "source": "ussher"
+      },
+      "modern": {
+        "year": -966,
+        "year_min": -968,
+        "year_max": -962,
+        "basis": "Solomon's fourth year",
+        "source": "thiele"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "dedication-of-solomons-temple",
+    "name": "Dedication of Solomon's Temple",
+    "description": "First Temple completed and dedicated in Jerusalem",
+    "era": "united_monarchy",
+    "event_type": "religious",
+    "bible": [
+      "1 Kings 8"
+    ],
+    "dates": {
+      "ussher": {
+        "year": -1004,
+        "annals_entry": 468,
+        "source": "ussher"
+      },
+      "modern": {
+        "year": -959,
+        "year_min": -961,
+        "year_max": -955,
+        "basis": "Solomon's 11th year",
+        "source": "thiele"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "division-of-the-kingdom",
+    "name": "Division of the Kingdom",
+    "description": "Kingdom splits into Israel (north) and Judah (south)",
+    "era": "divided_kingdom",
+    "event_type": "political",
+    "bible": [
+      "1 Kings 12"
+    ],
+    "dates": {
+      "ussher": {
+        "year": -975,
+        "annals_entry": 476,
+        "source": "ussher"
+      },
+      "modern": {
+        "year": -931,
+        "year_min": -931,
+        "year_max": -930,
+        "basis": "Assyrian eponym lists fix Ahab in 853 BC and Jehu in 841 BC; the reigns are counted back from there",
+        "source": "thiele"
+      }
+    },
+    "patterns": [
+      "unity_fragmentation"
+    ],
+    "evidence": [
+      {
+        "statement": "Both kingdoms appear later in Assyrian and Moabite inscriptions. The division itself is known only from the Bible.",
+        "source": "cos"
+      }
+    ],
+    "interpretations": []
+  },
+  {
+    "slug": "jeroboams-golden-calves",
+    "name": "Jeroboam's Golden Calves",
+    "description": "Northern kingdom establishes rival worship centers",
+    "era": "divided_kingdom",
+    "event_type": "religious",
+    "bible": [
+      "1 Kings 12:25-33"
+    ],
+    "dates": {
+      "ussher": {
+        "year": -975,
+        "annals_entry": 479,
+        "source": "ussher"
+      },
+      "modern": {
+        "year": -931,
+        "year_min": -931,
+        "year_max": -929,
+        "basis": "Shortly after the division",
+        "source": "thiele"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "shishak-plunders-jerusalem",
+    "name": "Shishak Plunders Jerusalem",
+    "description": "The Egyptian king invades in Rehoboam's fifth year and takes the temple treasures",
+    "era": "divided_kingdom",
+    "event_type": "military",
+    "bible": [
+      "1 Kings 14:25-26"
+    ],
+    "dates": {
+      "ussher": {
+        "year": -971,
+        "annals_entry": 485,
+        "source": "ussher"
+      },
+      "modern": {
+        "year": -925,
+        "year_min": -926,
+        "year_max": -917,
+        "basis": "Rehoboam's fifth year",
+        "source": "thiele"
+      }
+    },
+    "patterns": [],
+    "evidence": [
+      {
+        "statement": "A relief of Shoshenq I at Karnak lists towns he took in the region. Jerusalem is not among the readable names.",
+        "source": "cos",
+        "citation": "Karnak relief"
+      }
+    ],
+    "interpretations": []
+  },
+  {
+    "slug": "solomons-apostasy",
+    "name": "Solomon's Apostasy",
+    "description": "Solomon turns to idolatry through foreign wives",
+    "era": "united_monarchy",
+    "event_type": "religious",
+    "bible": [
+      "1 Kings 11:1-13"
+    ],
+    "dates": {
+      "modern": {
+        "year": -940,
+        "year_min": -950,
+        "year_max": -931,
+        "basis": "In his old age (1 Kings 11:4); the year is not given",
+        "source": "thiele"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "jehus-revolt",
+    "name": "Jehu's Revolt",
+    "description": "Jehu kills the kings of both Israel and Judah in one day, ends the house of Omri and destroys the worship of Baal",
+    "era": "divided_kingdom",
+    "event_type": "political",
+    "bible": [
+      "2 Kings 9-10"
+    ],
+    "dates": {
+      "ussher": {
+        "year": -884,
+        "annals_entry": 534,
+        "source": "ussher"
+      },
+      "modern": {
+        "year": -841,
+        "basis": "Jehu pays tribute to Shalmaneser III in 841 BC",
+        "source": "thiele"
+      }
+    },
+    "patterns": [],
+    "evidence": [
+      {
+        "statement": "The Black Obelisk shows Jehu, or his envoy, bowing before Shalmaneser III. The Tel Dan Stele appears to claim both killings for the king of Aram.",
+        "source": "cos",
+        "citation": "Black Obelisk"
+      }
+    ],
+    "interpretations": []
+  },
+  {
+    "slug": "elijah-and-prophets-of-baal",
+    "name": "Elijah and Prophets of Baal",
+    "description": "Contest on Mount Carmel; fire from heaven",
+    "era": "divided_kingdom",
+    "event_type": "religious",
+    "bible": [
+      "1 Kings 18"
+    ],
+    "dates": {
+      "modern": {
+        "year": -865,
+        "year_min": -873,
+        "year_max": -853,
+        "basis": "Within Ahab's reign, 874 to 853 BC",
+        "source": "thiele"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "battle-of-qarqar",
+    "name": "Battle of Qarqar",
+    "description": "Shalmaneser III of Assyria fights a coalition that includes Ahab of Israel. The Bible does not mention the battle",
+    "era": "divided_kingdom",
+    "event_type": "military",
+    "bible": [],
+    "dates": {
+      "modern": {
+        "year": -853,
+        "basis": "Sixth year of Shalmaneser III, fixed by the Assyrian eponym lists",
+        "source": "cos"
+      }
+    },
+    "patterns": [],
+    "evidence": [
+      {
+        "statement": "The Kurkh Monolith credits \"Ahab the Israelite\" with 2,000 chariots and 10,000 soldiers. It is a key anchor for dating the kings.",
+        "source": "cos",
+        "citation": "Kurkh Monolith"
+      }
+    ],
+    "interpretations": []
+  },
+  {
+    "slug": "hezekiahs-reform",
+    "name": "Hezekiah's Reform",
+    "description": "Judah undergoes religious revival; temple cleansed",
+    "era": "divided_kingdom",
+    "event_type": "religious",
+    "bible": [
+      "2 Kings 18:1-8"
+    ],
+    "dates": {
+      "ussher": {
+        "year": -726,
+        "annals_entry": 620,
+        "source": "ussher"
+      },
+      "modern": {
+        "year": -715,
+        "year_min": -728,
+        "year_max": -701,
+        "basis": "His accession is dated 727 or 715 BC",
+        "source": "thiele",
+        "year_end": -686
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "fall-of-northern-kingdom-israel",
+    "name": "Fall of Northern Kingdom (Israel)",
+    "description": "Assyria conquers Samaria; ten tribes exiled",
+    "era": "divided_kingdom",
+    "event_type": "military",
+    "bible": [
+      "2 Kings 17"
+    ],
+    "dates": {
+      "ussher": {
+        "year": -721,
+        "annals_entry": 633,
+        "source": "ussher"
+      },
+      "modern": {
+        "year": -722,
+        "year_min": -723,
+        "year_max": -720,
+        "basis": "Shalmaneser V and Sargon II both claim it",
+        "source": "thiele"
+      }
+    },
+    "patterns": [
+      "moral_decay_judgment"
+    ],
+    "evidence": [
+      {
+        "statement": "The Babylonian Chronicle credits Shalmaneser V with breaking Samaria. Sargon II claims the capture and the deportation of about 27,000 people.",
+        "source": "cos",
+        "citation": "Nimrud Prism; Babylonian Chronicle 1"
+      }
+    ],
+    "interpretations": [
+      {
+        "tradition": "Biblical authors",
+        "statement": "2 Kings 17:7-23 explains it as judgment for idolatry.",
+        "source": "kjv",
+        "citation": "2 Kings 17:7"
+      }
+    ]
+  },
+  {
+    "slug": "sennacheribs-invasion-thwarted",
+    "name": "Sennacherib's Invasion Thwarted",
+    "description": "Angel destroys 185,000 Assyrians besieging Jerusalem",
+    "era": "divided_kingdom",
+    "event_type": "military",
+    "bible": [
+      "2 Kings 19:35"
+    ],
+    "dates": {
+      "ussher": {
+        "year": -710,
+        "annals_entry": 668,
+        "source": "ussher"
+      },
+      "modern": {
+        "year": -701,
+        "basis": "Sennacherib's third campaign",
+        "source": "cos"
+      }
+    },
+    "patterns": [],
+    "evidence": [
+      {
+        "statement": "Sennacherib's annals claim 46 walled towns and tribute from Hezekiah, shut up in Jerusalem \"like a bird in a cage\". They do not claim the city's capture.",
+        "source": "cos",
+        "citation": "Taylor Prism"
+      }
+    ],
+    "interpretations": [
+      {
+        "tradition": "Biblical authors",
+        "statement": "The text credits the angel of the LORD (2 Kings 19:35).",
+        "source": "kjv",
+        "citation": "2 Kings 19:35"
+      }
+    ]
+  },
+  {
+    "slug": "josiahs-reform",
+    "name": "Josiah's Reform",
+    "description": "Book of Law rediscovered; major religious renewal",
+    "era": "divided_kingdom",
+    "event_type": "religious",
+    "bible": [
+      "2 Kings 22-23"
+    ],
+    "dates": {
+      "ussher": {
+        "year": -624,
+        "annals_entry": 742,
+        "source": "ussher"
+      },
+      "modern": {
+        "year": -622,
+        "year_min": -623,
+        "year_max": -621,
+        "basis": "His 18th year",
+        "source": "thiele"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "death-of-josiah",
+    "name": "Death of Josiah",
+    "description": "Pharaoh Necho kills Josiah at Megiddo, ending the last reform before the exile",
+    "era": "divided_kingdom",
+    "event_type": "military",
+    "bible": [
+      "2 Kings 23:29"
+    ],
+    "dates": {
+      "ussher": {
+        "year": -610,
+        "annals_entry": 754,
+        "source": "ussher"
+      },
+      "modern": {
+        "year": -609,
+        "basis": "Necho marches to help Assyria at Harran",
+        "source": "babylonian_chronicle"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "first-babylonian-siege",
+    "name": "First Babylonian Siege",
+    "description": "Nebuchadnezzar besieges Jerusalem; Daniel taken captive",
+    "era": "exile",
+    "event_type": "military",
+    "bible": [
+      "Daniel 1:1-6"
+    ],
+    "dates": {
+      "ussher": {
+        "year": -607,
+        "annals_entry": 774,
+        "source": "ussher"
+      },
+      "modern": {
+        "year": -605,
+        "basis": "The year of the battle of Carchemish",
+        "source": "babylonian_chronicle"
+      }
+    },
+    "patterns": [],
+    "evidence": [
+      {
+        "statement": "The Babylonian Chronicle records Nebuchadnezzar's victory at Carchemish in 605 BC and campaigns in Syria-Palestine. It does not mention a siege of Jerusalem that year.",
+        "source": "babylonian_chronicle",
+        "citation": "ABC 5"
+      }
+    ],
+    "interpretations": []
+  },
+  {
+    "slug": "daniels-dream-interpretation",
+    "name": "Daniel's Dream Interpretation",
+    "description": "Daniel interprets Nebuchadnezzar's statue dream",
+    "era": "exile",
+    "event_type": "prophetic",
+    "bible": [
+      "Daniel 2"
+    ],
+    "dates": {
+      "ussher": {
+        "year": -604,
+        "annals_entry": 786,
+        "source": "ussher"
+      },
+      "modern": {
+        "year": -603,
+        "year_min": -604,
+        "year_max": -602,
+        "basis": "Nebuchadnezzar's second year",
+        "source": "finegan"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "second-babylonian-siege",
+    "name": "Second Babylonian Siege",
+    "description": "Jehoiachin surrenders; 10,000 exiled including Ezekiel",
+    "era": "exile",
+    "event_type": "military",
+    "bible": [
+      "2 Kings 24:10-17"
+    ],
+    "dates": {
+      "ussher": {
+        "year": -599,
+        "annals_entry": 805,
+        "source": "ussher"
+      },
+      "modern": {
+        "year": -597,
+        "basis": "Jerusalem captured on 2 Adar (16 March 597 BC)",
+        "source": "babylonian_chronicle"
+      }
+    },
+    "patterns": [],
+    "evidence": [
+      {
+        "statement": "The Babylonian Chronicle records the capture of Jerusalem and its king. Ration tablets from Babylon name Jehoiachin of Judah and his sons.",
+        "source": "babylonian_chronicle",
+        "citation": "ABC 5"
+      }
+    ],
+    "interpretations": []
+  },
+  {
+    "slug": "fall-of-jerusalem",
+    "name": "Fall of Jerusalem",
+    "description": "Nebuchadnezzar of Babylon destroys Jerusalem and Solomon's Temple",
+    "era": "exile",
+    "event_type": "military",
+    "bible": [
+      "2 Kings 25"
+    ],
+    "dates": {
+      "ussher": {
+        "year": -588,
+        "annals_entry": 846,
+        "source": "ussher"
+      },
+      "modern": {
+        "year": -586,
+        "year_min": -587,
+        "year_max": -586,
+        "basis": "Scholars divide between 587 and 586 BC",
+        "source": "thiele"
+      }
+    },
+    "patterns": [
+      "moral_decay_judgment"
+    ],
+    "evidence": [
+      {
+        "statement": "Burnt layers with arrowheads in Jerusalem, and the Lachish letters, fit a Babylonian destruction. The surviving Babylonian Chronicle breaks off before this year.",
+        "source": "finkelstein"
+      }
+    ],
+    "interpretations": [
+      {
+        "tradition": "Biblical authors",
+        "statement": "Kings and Jeremiah explain it as judgment for idolatry and broken covenant (2 Kings 24:3; Jeremiah 25:8-11).",
+        "source": "kjv",
+        "citation": "2 Kings 24:3"
+      }
+    ]
+  },
+  {
+    "slug": "ezekiels-vision-of-dry-bones",
+    "name": "Ezekiel's Vision of Dry Bones",
+    "description": "Prophecy of Israel's restoration",
+    "era": "exile",
+    "event_type": "prophetic",
+    "bible": [
+      "Ezekiel 37"
+    ],
+    "dates": {
+      "modern": {
+        "year": -585,
+        "year_min": -587,
+        "year_max": -571,
+        "basis": "Undated in the text; it follows the news of Jerusalem's fall",
+        "source": "finegan"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": [
+      {
+        "tradition": "Biblical author",
+        "statement": "Explained in the text itself as the restoration of the whole house of Israel (Ezekiel 37:11).",
+        "source": "kjv",
+        "citation": "Ezekiel 37:11"
+      }
+    ]
+  },
+  {
+    "slug": "fall-of-babylon",
+    "name": "Fall of Babylon",
+    "description": "Cyrus the Persian conquers Babylon; handwriting on wall",
+    "era": "exile",
+    "event_type": "military",
+    "bible": [
+      "Daniel 5"
+    ],
+    "dates": {
+      "ussher": {
+        "year": -538,
+        "annals_entry": 938,
+        "source": "ussher"
+      },
+      "modern": {
+        "year": -539,
+        "basis": "12 October 539 BC in the Nabonidus Chronicle",
+        "source": "babylonian_chronicle"
+      }
+    },
+    "patterns": [
+      "pride_fall"
+    ],
+    "evidence": [
+      {
+        "statement": "The Nabonidus Chronicle says Cyrus's army entered Babylon without battle. The Nabonidus texts name Belshazzar as the king's son and regent.",
+        "source": "babylonian_chronicle",
+        "citation": "ABC 7"
+      }
+    ],
+    "interpretations": []
+  },
+  {
+    "slug": "decree-of-cyrus",
+    "name": "Decree of Cyrus",
+    "description": "Cyrus permits Jews to return and rebuild temple",
+    "era": "post_exile",
+    "event_type": "political",
+    "bible": [
+      "Ezra 1:1-4"
+    ],
+    "dates": {
+      "ussher": {
+        "year": -537,
+        "annals_entry": 949,
+        "source": "ussher"
+      },
+      "modern": {
+        "year": -538,
+        "year_min": -539,
+        "year_max": -538,
+        "basis": "Cyrus's first year in Babylon",
+        "source": "finegan"
+      }
+    },
+    "patterns": [
+      "exile_restoration"
+    ],
+    "evidence": [
+      {
+        "statement": "The Cyrus Cylinder records a policy of returning peoples and their gods to their sanctuaries. It does not name the Jews.",
+        "source": "cos",
+        "citation": "Cyrus Cylinder"
+      }
+    ],
+    "interpretations": []
+  },
+  {
+    "slug": "foundation-of-second-temple-laid",
+    "name": "Foundation of Second Temple Laid",
+    "description": "Zerubbabel lays foundation amid opposition",
+    "era": "post_exile",
+    "event_type": "religious",
+    "bible": [
+      "Ezra 3"
+    ],
+    "dates": {
+      "ussher": {
+        "year": -535,
+        "annals_entry": 953,
+        "source": "ussher"
+      },
+      "modern": {
+        "year": -536,
+        "year_min": -537,
+        "year_max": -536,
+        "basis": "Second year after the return",
+        "source": "finegan"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "completion-of-second-temple",
+    "name": "Completion of Second Temple",
+    "description": "Temple rebuilt and dedicated under Darius",
+    "era": "post_exile",
+    "event_type": "religious",
+    "bible": [
+      "Ezra 6:15"
+    ],
+    "dates": {
+      "ussher": {
+        "year": -515,
+        "annals_entry": 1032,
+        "source": "ussher"
+      },
+      "modern": {
+        "year": -515,
+        "year_min": -516,
+        "year_max": -515,
+        "basis": "Sixth year of Darius",
+        "source": "finegan"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "esther-becomes-queen",
+    "name": "Esther Becomes Queen",
+    "description": "Jewish girl becomes queen of Persia",
+    "era": "post_exile",
+    "event_type": "political",
+    "bible": [
+      "Esther 2:17"
+    ],
+    "dates": {
+      "ussher": {
+        "year": -514,
+        "annals_entry": 1035,
+        "source": "ussher"
+      },
+      "modern": {
+        "year": -479,
+        "year_min": -479,
+        "year_max": -478,
+        "basis": "If Ahasuerus is Xerxes, his seventh year",
+        "source": "finegan"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "hamans-plot-thwarted",
+    "name": "Haman's Plot Thwarted",
+    "description": "Plot to annihilate Jews reversed; Purim instituted",
+    "era": "post_exile",
+    "event_type": "political",
+    "bible": [
+      "Esther 7-9"
+    ],
+    "dates": {
+      "ussher": {
+        "year": -514,
+        "annals_entry": 1043,
+        "source": "ussher"
+      },
+      "modern": {
+        "year": -473,
+        "year_min": -474,
+        "year_max": -473,
+        "basis": "If Ahasuerus is Xerxes, his twelfth and thirteenth years",
+        "source": "finegan"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "ezra-returns-to-jerusalem",
+    "name": "Ezra Returns to Jerusalem",
+    "description": "Ezra leads second wave of returnees; teaches Law",
+    "era": "post_exile",
+    "event_type": "religious",
+    "bible": [
+      "Ezra 7-10"
+    ],
+    "dates": {
+      "ussher": {
+        "year": -467,
+        "annals_entry": 1202,
+        "source": "ussher"
+      },
+      "modern": {
+        "year": -458,
+        "year_min": -458,
+        "year_max": -398,
+        "basis": "Seventh year of Artaxerxes: I (458 BC) or, for some scholars, II (398 BC)",
+        "source": "finegan"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "nehemiah-rebuilds-walls",
+    "name": "Nehemiah Rebuilds Walls",
+    "description": "Jerusalem's walls rebuilt in 52 days",
+    "era": "post_exile",
+    "event_type": "political",
+    "bible": [
+      "Nehemiah 6:15"
+    ],
+    "dates": {
+      "ussher": {
+        "year": -454,
+        "annals_entry": 1234,
+        "source": "ussher"
+      },
+      "modern": {
+        "year": -445,
+        "year_min": -445,
+        "year_max": -444,
+        "basis": "Twentieth year of Artaxerxes I",
+        "source": "finegan"
+      }
+    },
+    "patterns": [],
+    "evidence": [
+      {
+        "statement": "The Elephantine papyri (407 BC) name sons of Sanballat, governor of Samaria, and the high priest Johanan, which fits Nehemiah's setting.",
+        "source": "cos",
+        "citation": "Elephantine papyri"
+      }
+    ],
+    "interpretations": []
+  },
+  {
+    "slug": "alexander-the-great-conquers-persia",
+    "name": "Alexander the Great Conquers Persia",
+    "description": "Greek empire established; Daniel's third kingdom",
+    "era": "intertestamental",
+    "event_type": "military",
+    "bible": [],
+    "dates": {
+      "ussher": {
+        "year": -331,
+        "annals_entry": 1856,
+        "source": "ussher"
+      },
+      "modern": {
+        "year": -331,
+        "basis": "Battle of Gaugamela, 1 October 331 BC",
+        "source": "arrian"
+      }
+    },
+    "patterns": [],
+    "evidence": [
+      {
+        "statement": "Described by Arrian, Curtius, Diodorus and Plutarch. A Babylonian astronomical diary records the battle.",
+        "source": "arrian",
+        "citation": "Book 3"
+      }
+    ],
+    "interpretations": []
+  },
+  {
+    "slug": "maccabean-revolt",
+    "name": "Maccabean Revolt",
+    "description": "Jewish uprising against Seleucid religious persecution",
+    "era": "intertestamental",
+    "event_type": "military",
+    "bible": [],
+    "dates": {
+      "ussher": {
+        "year": -167,
+        "annals_entry": 3358,
+        "source": "ussher"
+      },
+      "modern": {
+        "year": -167,
+        "basis": "1 Maccabees 2",
+        "source": "1maccabees",
+        "year_end": -160
+      }
+    },
+    "patterns": [],
+    "evidence": [
+      {
+        "statement": "Described in 1 and 2 Maccabees and by Josephus.",
+        "source": "1maccabees",
+        "citation": "1 Maccabees 2-9"
+      }
+    ],
+    "interpretations": []
+  },
+  {
+    "slug": "desecration-of-the-temple-by-antiochus-iv",
+    "name": "Desecration of the Temple by Antiochus IV",
+    "description": "Antiochus IV bans the Jewish law and sets up a pagan altar in the temple",
+    "era": "intertestamental",
+    "event_type": "religious",
+    "bible": [],
+    "dates": {
+      "modern": {
+        "year": -167,
+        "basis": "15 Kislev, 145th year of the Seleucid era",
+        "source": "1maccabees"
+      }
+    },
+    "patterns": [],
+    "evidence": [
+      {
+        "statement": "Described in 1 Maccabees 1:54-59, 2 Maccabees 6 and by Josephus.",
+        "source": "1maccabees",
+        "citation": "1 Maccabees 1:54"
+      }
+    ],
+    "interpretations": []
+  },
+  {
+    "slug": "rededication-of-the-temple",
+    "name": "Rededication of the Temple",
+    "description": "Judas Maccabeus retakes and cleanses the temple, remembered at Hanukkah",
+    "era": "intertestamental",
+    "event_type": "religious",
+    "bible": [
+      "John 10:22"
+    ],
+    "dates": {
+      "ussher": {
+        "year": -165,
+        "annals_entry": 3417,
+        "source": "ussher"
+      },
+      "modern": {
+        "year": -164,
+        "basis": "25 Kislev, 148th year of the Seleucid era",
+        "source": "1maccabees"
+      }
+    },
+    "patterns": [],
+    "evidence": [
+      {
+        "statement": "Described in 1 Maccabees 4:36-59.",
+        "source": "1maccabees",
+        "citation": "1 Maccabees 4:36-59"
+      }
+    ],
+    "interpretations": []
+  },
+  {
+    "slug": "roman-conquest-of-judea",
+    "name": "Roman Conquest of Judea",
+    "description": "Pompey captures Jerusalem; Judea becomes Roman province",
+    "era": "intertestamental",
+    "event_type": "military",
+    "bible": [],
+    "dates": {
+      "ussher": {
+        "year": -64,
+        "annals_entry": 4519,
+        "source": "ussher"
+      },
+      "modern": {
+        "year": -63,
+        "basis": "Pompey takes Jerusalem in the consulship of Cicero and Antonius",
+        "source": "josephus_ant"
+      }
+    },
+    "patterns": [],
+    "evidence": [
+      {
+        "statement": "Josephus describes Pompey's siege and his entry into the temple.",
+        "source": "josephus_ant",
+        "citation": "Antiquities 14.4"
+      }
+    ],
+    "interpretations": []
+  },
+  {
+    "slug": "birth-of-jesus-christ",
+    "name": "Birth of Jesus Christ",
+    "description": "Messiah born in Bethlehem during Herod's reign",
+    "era": "new_testament",
+    "event_type": "religious",
+    "bible": [
+      "Matthew 1-2",
+      "Luke 1-2"
+    ],
+    "dates": {
+      "ussher": {
+        "year": -5,
+        "annals_entry": 6057,
+        "source": "ussher"
+      },
+      "modern": {
+        "year": -5,
+        "year_min": -7,
+        "year_max": -4,
+        "basis": "Before the death of Herod, usually placed in 4 BC",
+        "source": "finegan"
+      }
+    },
+    "patterns": [],
+    "evidence": [
+      {
+        "statement": "No contemporary record outside the Gospels. The date depends on Herod's death, which Josephus places near a lunar eclipse.",
+        "source": "josephus_ant",
+        "citation": "Antiquities 17.6"
+      }
+    ],
+    "interpretations": []
+  },
+  {
+    "slug": "ministry-of-john-the-baptist",
+    "name": "Ministry of John the Baptist",
+    "description": "John prepares the way; calls for repentance",
+    "era": "new_testament",
+    "event_type": "religious",
+    "bible": [
+      "Matthew 3",
+      "Mark 1",
+      "Luke 3",
+      "John 1"
+    ],
+    "dates": {
+      "ussher": {
+        "year": 26,
+        "annals_entry": 6282,
+        "source": "ussher"
+      },
+      "modern": {
+        "year": 28,
+        "year_min": 26,
+        "year_max": 29,
+        "basis": "The 15th year of Tiberius (Luke 3:1)",
+        "source": "finegan"
+      }
+    },
+    "patterns": [],
+    "evidence": [
+      {
+        "statement": "Josephus describes John, his baptism and his execution by Herod Antipas.",
+        "source": "josephus_ant",
+        "citation": "Antiquities 18.5.2"
+      }
+    ],
+    "interpretations": []
+  },
+  {
+    "slug": "baptism-of-jesus",
+    "name": "Baptism of Jesus",
+    "description": "Jesus baptized by John; Spirit descends",
+    "era": "new_testament",
+    "event_type": "religious",
+    "bible": [
+      "Matthew 3:13-17"
+    ],
+    "dates": {
+      "ussher": {
+        "year": 27,
+        "annals_entry": 6288,
+        "source": "ussher"
+      },
+      "modern": {
+        "year": 28,
+        "year_min": 26,
+        "year_max": 30,
+        "basis": "Soon after John's ministry began",
+        "source": "finegan"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "crucifixion-and-resurrection",
+    "name": "Crucifixion and Resurrection",
+    "description": "Jesus crucified under Pontius Pilate; rises third day",
+    "era": "new_testament",
+    "event_type": "religious",
+    "bible": [
+      "Matthew 27-28",
+      "Mark 15-16",
+      "Luke 23-24",
+      "John 19-20"
+    ],
+    "dates": {
+      "ussher": {
+        "year": 33,
+        "annals_entry": 6475,
+        "source": "ussher"
+      },
+      "modern": {
+        "year": 30,
+        "year_min": 30,
+        "year_max": 33,
+        "basis": "Most scholars choose AD 30 or AD 33, when the Passover full moon fits a Friday",
+        "source": "finegan"
+      }
+    },
+    "patterns": [],
+    "evidence": [
+      {
+        "statement": "Tacitus says that Christus was executed under Pontius Pilate in the reign of Tiberius. An inscription from Caesarea names Pilate as prefect. The resurrection is attested by the New Testament and is not something these sources can test.",
+        "source": "tacitus",
+        "citation": "Annals 15.44"
+      }
+    ],
+    "interpretations": []
+  },
+  {
+    "slug": "pentecost",
+    "name": "Pentecost",
+    "description": "Holy Spirit poured out; church born",
+    "era": "new_testament",
+    "event_type": "religious",
+    "bible": [
+      "Acts 2"
+    ],
+    "dates": {
+      "ussher": {
+        "year": 33,
+        "annals_entry": 6510,
+        "source": "ussher"
+      },
+      "modern": {
+        "year": 30,
+        "year_min": 30,
+        "year_max": 33,
+        "basis": "Fifty days after the Passover of the crucifixion",
+        "source": "finegan"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "conversion-of-saul-paul",
+    "name": "Conversion of Saul (Paul)",
+    "description": "Persecutor becomes apostle on Damascus road",
+    "era": "new_testament",
+    "event_type": "religious",
+    "bible": [
+      "Acts 9"
+    ],
+    "dates": {
+      "ussher": {
+        "year": 35,
+        "annals_entry": 6535,
+        "source": "ussher"
+      },
+      "modern": {
+        "year": 34,
+        "year_min": 31,
+        "year_max": 36,
+        "basis": "From Galatians 1 and 2",
+        "source": "finegan"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "jerusalem-council",
+    "name": "Jerusalem Council",
+    "description": "Church decides Gentiles not bound by Mosaic Law",
+    "era": "new_testament",
+    "event_type": "religious",
+    "bible": [
+      "Acts 15"
+    ],
+    "dates": {
+      "ussher": {
+        "year": 52,
+        "annals_entry": 6753,
+        "source": "ussher"
+      },
+      "modern": {
+        "year": 49,
+        "year_min": 48,
+        "year_max": 50,
+        "basis": "Before Gallio's term at Corinth, about AD 51",
+        "source": "finegan"
+      }
+    },
+    "patterns": [],
+    "evidence": [
+      {
+        "statement": "An inscription at Delphi dates Gallio's term as proconsul to about AD 51, which anchors the dates in Acts.",
+        "source": "finegan",
+        "citation": "Gallio inscription"
+      }
+    ],
+    "interpretations": []
+  },
+  {
+    "slug": "paul-imprisoned-in-rome",
+    "name": "Paul Imprisoned in Rome",
+    "description": "Paul under house arrest; writes prison epistles",
+    "era": "early_church",
+    "event_type": "political",
+    "bible": [
+      "Acts 28"
+    ],
+    "dates": {
+      "ussher": {
+        "year": 63,
+        "annals_entry": 6878,
+        "source": "ussher"
+      },
+      "modern": {
+        "year": 60,
+        "year_min": 60,
+        "year_max": 62,
+        "basis": "Two years in Rome (Acts 28:30)",
+        "source": "finegan",
+        "year_end": 62
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "neros-persecution",
+    "name": "Nero's Persecution",
+    "description": "First imperial persecution; Peter and Paul martyred",
+    "era": "early_church",
+    "event_type": "political",
+    "bible": [],
+    "dates": {
+      "ussher": {
+        "year": 64,
+        "annals_entry": 6899,
+        "source": "ussher"
+      },
+      "modern": {
+        "year": 64,
+        "basis": "After the fire of Rome, July AD 64",
+        "source": "tacitus",
+        "year_end": 68
+      }
+    },
+    "patterns": [
+      "persecution_growth"
+    ],
+    "evidence": [
+      {
+        "statement": "Tacitus describes the arrest and killing of Christians after the fire of Rome.",
+        "source": "tacitus",
+        "citation": "Annals 15.44"
+      }
+    ],
+    "interpretations": []
+  },
+  {
+    "slug": "destruction-of-jerusalem-by-rome",
+    "name": "Destruction of Jerusalem by Rome",
+    "description": "Titus destroys city and temple; Jewish diaspora intensifies",
+    "era": "early_church",
+    "event_type": "military",
+    "bible": [
+      "Luke 21:20-24"
+    ],
+    "dates": {
+      "ussher": {
+        "year": 70,
+        "annals_entry": 6974,
+        "source": "ussher"
+      },
+      "modern": {
+        "year": 70,
+        "basis": "The second year of Vespasian",
+        "source": "josephus_war"
+      }
+    },
+    "patterns": [
+      "moral_decay_judgment"
+    ],
+    "evidence": [
+      {
+        "statement": "Josephus gives an eyewitness account. The Arch of Titus in Rome shows the temple's treasures being carried away, and burnt remains survive in the city.",
+        "source": "josephus_war",
+        "citation": "Books 5-6"
+      }
+    ],
+    "interpretations": [
+      {
+        "tradition": "Christian",
+        "statement": "Read as the fulfilment of Jesus' words in Luke 21:20-24 and Matthew 24:2.",
+        "source": "kjv",
+        "citation": "Luke 21:20-24"
+      }
+    ]
+  },
+  {
+    "slug": "bar-kokhba-revolt",
+    "name": "Bar Kokhba Revolt",
+    "description": "Final major Jewish uprising against Rome; Jerusalem razed",
+    "era": "roman_empire",
+    "event_type": "military",
+    "bible": [],
+    "dates": {
+      "modern": {
+        "year": 132,
+        "source": "dio",
+        "year_end": 136
+      }
+    },
+    "patterns": [],
+    "evidence": [
+      {
+        "statement": "Letters signed by the leader, Simon bar Kosiba, were found in caves by the Dead Sea.",
+        "source": "dio",
+        "citation": "Book 69"
+      }
+    ],
+    "interpretations": []
+  },
+  {
+    "slug": "edict-of-milan",
+    "name": "Edict of Milan",
+    "description": "Constantine legalizes Christianity throughout Roman Empire",
+    "era": "roman_empire",
+    "event_type": "political",
+    "bible": [],
+    "dates": {
+      "modern": {
+        "year": 313,
+        "source": "lactantius"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "council-of-nicaea",
+    "name": "Council of Nicaea",
+    "description": "First ecumenical council; Nicene Creed formulated",
+    "era": "roman_empire",
+    "event_type": "religious",
+    "bible": [],
+    "dates": {
+      "modern": {
+        "year": 325,
+        "source": "eusebius"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "division-of-roman-empire",
+    "name": "Division of Roman Empire",
+    "description": "Empire formally divided into East and West",
+    "era": "roman_empire",
+    "event_type": "political",
+    "bible": [],
+    "dates": {
+      "modern": {
+        "year": 395,
+        "source": "jones"
+      }
+    },
+    "patterns": [
+      "unity_fragmentation"
+    ],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "fall-of-western-roman-empire",
+    "name": "Fall of Western Roman Empire",
+    "description": "Romulus Augustulus deposed; Western Empire ends",
+    "era": "roman_empire",
+    "event_type": "political",
+    "bible": [],
+    "dates": {
+      "modern": {
+        "year": 476,
+        "source": "heather"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "ostrogoths-lift-the-siege-of-rome",
+    "name": "Ostrogoths Lift the Siege of Rome",
+    "description": "The Ostrogoths abandon their siege of Rome, held by Justinian's general Belisarius",
+    "era": "medieval",
+    "event_type": "military",
+    "bible": [],
+    "dates": {
+      "modern": {
+        "year": 538,
+        "basis": "March 538",
+        "source": "procopius"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": [
+      {
+        "tradition": "Historicist",
+        "statement": "Taken as the start of 1260 years of papal supremacy (Daniel 7:25; Revelation 12:6).",
+        "source": "smith_daniel"
+      }
+    ]
+  },
+  {
+    "slug": "muhammads-ministry-begins",
+    "name": "Muhammad's Ministry Begins",
+    "description": "Muhammad receives first revelation; Islam emerges",
+    "era": "medieval",
+    "event_type": "religious",
+    "bible": [],
+    "dates": {
+      "modern": {
+        "year": 610,
+        "source": "ibn_ishaq"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "islamic-conquest-of-jerusalem",
+    "name": "Islamic Conquest of Jerusalem",
+    "description": "Muslim forces capture Jerusalem from Byzantines",
+    "era": "medieval",
+    "event_type": "military",
+    "bible": [],
+    "dates": {
+      "modern": {
+        "year": 638,
+        "source": "kennedy"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "great-schism",
+    "name": "Great Schism",
+    "description": "Christian church splits into Eastern Orthodox and Roman Catholic",
+    "era": "medieval",
+    "event_type": "religious",
+    "bible": [],
+    "dates": {
+      "modern": {
+        "year": 1054,
+        "source": "runciman_schism"
+      }
+    },
+    "patterns": [
+      "unity_fragmentation"
+    ],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "first-crusade",
+    "name": "First Crusade",
+    "description": "European Christians recapture Jerusalem",
+    "era": "medieval",
+    "event_type": "military",
+    "bible": [],
+    "dates": {
+      "modern": {
+        "year": 1096,
+        "source": "tyerman",
+        "year_end": 1099
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "saladin-recaptures-jerusalem",
+    "name": "Saladin Recaptures Jerusalem",
+    "description": "Muslim forces retake Jerusalem from Crusaders",
+    "era": "medieval",
+    "event_type": "military",
+    "bible": [],
+    "dates": {
+      "modern": {
+        "year": 1187,
+        "source": "tyerman"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "fall-of-constantinople",
+    "name": "Fall of Constantinople",
+    "description": "Ottoman Turks conquer Byzantine capital; Eastern Empire ends",
+    "era": "medieval",
+    "event_type": "military",
+    "bible": [],
+    "dates": {
+      "modern": {
+        "year": 1453,
+        "source": "runciman_1453"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "martin-luthers-95-theses",
+    "name": "Martin Luther's 95 Theses",
+    "description": "Luther challenges Catholic Church; Reformation begins",
+    "era": "reformation",
+    "event_type": "religious",
+    "bible": [],
+    "dates": {
+      "modern": {
+        "year": 1517,
+        "source": "macculloch"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "english-reformation",
+    "name": "English Reformation",
+    "description": "Henry VIII breaks with Rome; Anglican Church established",
+    "era": "reformation",
+    "event_type": "political",
+    "bible": [],
+    "dates": {
+      "modern": {
+        "year": 1534,
+        "source": "macculloch"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "council-of-trent",
+    "name": "Council of Trent",
+    "description": "Catholic Church's response to Reformation; Counter-Reformation",
+    "era": "reformation",
+    "event_type": "religious",
+    "bible": [],
+    "dates": {
+      "modern": {
+        "year": 1545,
+        "source": "macculloch",
+        "year_end": 1563
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "thirty-years-war",
+    "name": "Thirty Years' War",
+    "description": "Religious conflict devastates Europe; millions die",
+    "era": "reformation",
+    "event_type": "military",
+    "bible": [],
+    "dates": {
+      "modern": {
+        "year": 1618,
+        "source": "wilson",
+        "year_end": 1648
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "peace-of-westphalia",
+    "name": "Peace of Westphalia",
+    "description": "Treaties end religious wars; modern nation-state system begins",
+    "era": "reformation",
+    "event_type": "political",
+    "bible": [],
+    "dates": {
+      "modern": {
+        "year": 1648,
+        "source": "wilson"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "glorious-revolution",
+    "name": "Glorious Revolution",
+    "description": "English constitutional monarchy established",
+    "era": "colonial",
+    "event_type": "political",
+    "bible": [],
+    "dates": {
+      "modern": {
+        "year": 1688,
+        "source": "bill_of_rights"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "american-revolution",
+    "name": "American Revolution",
+    "description": "Thirteen colonies gain independence from Britain",
+    "era": "colonial",
+    "event_type": "political",
+    "bible": [],
+    "dates": {
+      "modern": {
+        "year": 1775,
+        "source": "treaty_paris",
+        "year_end": 1783
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "french-revolution",
+    "name": "French Revolution",
+    "description": "Monarchy overthrown; radical secularism emerges",
+    "era": "colonial",
+    "event_type": "political",
+    "bible": [],
+    "dates": {
+      "modern": {
+        "year": 1789,
+        "source": "doyle",
+        "year_end": 1799
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "french-troops-capture-pope-pius-vi",
+    "name": "French Troops Capture Pope Pius VI",
+    "description": "General Berthier enters Rome, proclaims a republic and takes the pope prisoner",
+    "era": "colonial",
+    "event_type": "political",
+    "bible": [],
+    "dates": {
+      "modern": {
+        "year": 1798,
+        "basis": "February 1798",
+        "source": "doyle"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": [
+      {
+        "tradition": "Historicist",
+        "statement": "Taken as the end of 1260 years of papal supremacy and the \"deadly wound\" of Revelation 13:3.",
+        "source": "smith_daniel"
+      }
+    ]
+  },
+  {
+    "slug": "napoleonic-wars",
+    "name": "Napoleonic Wars",
+    "description": "French attempt at European hegemony; ultimately fails",
+    "era": "colonial",
+    "event_type": "military",
+    "bible": [],
+    "dates": {
+      "modern": {
+        "year": 1803,
+        "source": "esdaile",
+        "year_end": 1815
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "great-disappointment",
+    "name": "Great Disappointment",
+    "description": "Followers of William Miller expect Christ's return on 22 October 1844. It does not happen",
+    "era": "colonial",
+    "event_type": "religious",
+    "bible": [],
+    "dates": {
+      "modern": {
+        "year": 1844,
+        "basis": "22 October 1844",
+        "source": "miller"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": [
+      {
+        "tradition": "Historicist",
+        "statement": "Miller took 1844 as the end of the 2300 days of Daniel 8:14. Seventh-day Adventists later explained it as the start of a judgment in heaven.",
+        "source": "miller"
+      }
+    ]
+  },
+  {
+    "slug": "world-war-i",
+    "name": "World War I",
+    "description": "First global industrial war; empires collapse",
+    "era": "modern",
+    "event_type": "military",
+    "bible": [],
+    "dates": {
+      "modern": {
+        "year": 1914,
+        "source": "strachan",
+        "year_end": 1918
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "balfour-declaration",
+    "name": "Balfour Declaration",
+    "description": "Britain supports Jewish homeland in Palestine",
+    "era": "modern",
+    "event_type": "political",
+    "bible": [],
+    "dates": {
+      "modern": {
+        "year": 1917,
+        "source": "balfour"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "russian-revolution",
+    "name": "Russian Revolution",
+    "description": "Bolsheviks establish communist state",
+    "era": "modern",
+    "event_type": "political",
+    "bible": [],
+    "dates": {
+      "modern": {
+        "year": 1917,
+        "source": "figes"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "world-war-ii",
+    "name": "World War II",
+    "description": "Second global war; Holocaust; nuclear age begins",
+    "era": "modern",
+    "event_type": "military",
+    "bible": [],
+    "dates": {
+      "modern": {
+        "year": 1939,
+        "source": "weinberg",
+        "year_end": 1945
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "establishment-of-state-of-israel",
+    "name": "Establishment of State of Israel",
+    "description": "Israel declares independence; recognized by UN",
+    "era": "modern",
+    "event_type": "political",
+    "bible": [],
+    "dates": {
+      "modern": {
+        "year": 1948,
+        "source": "israel_declaration"
+      }
+    },
+    "patterns": [
+      "exile_restoration"
+    ],
+    "evidence": [],
+    "interpretations": [
+      {
+        "tradition": "Christian Zionist",
+        "statement": "Read by many as the regathering promised in Ezekiel 36-37 and Isaiah 11. Other Christians, and historicist writers, apply those chapters to the return from Babylon or to the church.",
+        "source": "kjv",
+        "citation": "Ezekiel 36:24"
+      }
+    ]
+  },
+  {
+    "slug": "fall-of-soviet-union",
+    "name": "Fall of Soviet Union",
+    "description": "USSR dissolves; Cold War ends",
+    "era": "contemporary",
+    "event_type": "political",
+    "bible": [],
+    "dates": {
+      "modern": {
+        "year": 1991,
+        "source": "plokhy"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "september-11-attacks",
+    "name": "September 11 Attacks",
+    "description": "Islamic terrorists attack US; War on Terror begins",
+    "era": "contemporary",
+    "event_type": "military",
+    "bible": [],
+    "dates": {
+      "modern": {
+        "year": 2001,
+        "source": "911_report"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "global-financial-crisis",
+    "name": "Global Financial Crisis",
+    "description": "Housing bubble collapse triggers worldwide recession",
+    "era": "contemporary",
+    "event_type": "economic",
+    "bible": [],
+    "dates": {
+      "modern": {
+        "year": 2008,
+        "source": "fcic"
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  },
+  {
+    "slug": "covid-19-pandemic",
+    "name": "COVID-19 Pandemic",
+    "description": "Global pandemic disrupts economies and societies",
+    "era": "contemporary",
+    "event_type": "natural",
+    "bible": [],
+    "dates": {
+      "modern": {
+        "year": 2020,
+        "source": "who",
+        "year_end": 2023
+      }
+    },
+    "patterns": [],
+    "evidence": [],
+    "interpretations": []
+  }
+]

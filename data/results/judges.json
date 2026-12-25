@@ -1,0 +1,18 @@
+{
+  "oppression_years": 111,
+  "peace_years": 299,
+  "total_years": 390,
+  "other_periods": {
+    "Wilderness (Numbers 14:33)": 40,
+    "Eli (1 Samuel 4:18)": 40,
+    "Saul (Acts 13:21)": 40,
+    "David (1 Kings 2:11)": 40,
+    "Solomon to the temple (1 Kings 6:1)": 4
+  },
+  "exodus_to_temple_if_consecutive": 554,
+  "exodus_to_temple_stated": 480,
+  "stated_reference": "1 Kings 6:1",
+  "deliverers_with_multiples_of_twenty": 5,
+  "deliverers": 6,
+  "conclusion": "Added end to end, the years come to more than the 480 of 1 Kings 6:1, even before counting Joshua and Samuel, whose years are not given. Some judges must have overlapped, or the figures are round. Most periods of peace are 20, 40 or 80 years, so they cannot be used to measure the length of a cycle."
+}
