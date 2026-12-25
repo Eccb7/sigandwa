@@ -3,9 +3,10 @@ Models for prophecy-fulfillment mapping.
 Tracks how prophetic texts relate to historical outcomes.
 """
 
-from sqlalchemy import Column, Integer, String, Text, Enum, ForeignKey, JSON, Float
-from sqlalchemy.orm import relationship
 import enum
+
+from sqlalchemy import JSON, Column, Enum, Float, ForeignKey, Integer, String, Text
+from sqlalchemy.orm import relationship
 
 from app.database import Base
 
@@ -50,6 +51,7 @@ class ProphecyText(Base):
 
     # Relationships
     fulfillments = relationship("ProphecyFulfillment", back_populates="prophecy")
+    interpretations = relationship("ProphecyInterpretation", back_populates="prophecy")
 
 
 class ProphecyFulfillment(Base):
@@ -68,6 +70,11 @@ class ProphecyFulfillment(Base):
         Integer, ForeignKey("chronology_events.id"), nullable=False, index=True
     )
 
+    # The reading that makes this link. Empty for links added by hand.
+    interpretation_id = Column(
+        Integer, ForeignKey("prophecy_interpretations.id"), nullable=True, index=True
+    )
+
     # Fulfillment characteristics
     fulfillment_type = Column(Enum(FulfillmentType), nullable=False, index=True)
     confidence_score = Column(
@@ -83,27 +90,4 @@ class ProphecyFulfillment(Base):
     # Relationships
     prophecy = relationship("ProphecyText", back_populates="fulfillments")
     event = relationship("ChronologyEvent")
-
-
-class PropheticalPattern(Base):
-    """
-    Recurring prophetic patterns that repeat across history.
-    E.g., "nations that oppress Israel are judged" appears repeatedly.
-    """
-
-    __tablename__ = "prophetical_patterns"
-
-    id = Column(Integer, primary_key=True, index=True)
-    name = Column(String(255), nullable=False, unique=True, index=True)
-    description = Column(Text, nullable=False)
-
-    # Pattern definition
-    condition = Column(Text, nullable=False)  # What triggers the pattern
-    predicted_outcome = Column(Text, nullable=False)  # What the pattern predicts
-
-    # Biblical basis
-    foundational_texts = Column(JSON, nullable=True)  # List of prophecy references
-
-    # Historical validation
-    # List of historical instances where this pattern manifested
-    historical_instances = Column(JSON, nullable=True)
+    interpretation = relationship("ProphecyInterpretation", back_populates="links")

@@ -49,6 +49,7 @@ ENV/
 *.sqlite3
 data/postgres/
 data/neo4j/
+data/neo4j-logs/
 
 # Logs
 *.log
@@ -72,5 +73,7 @@ htmlcov/
 
 # Docker
 docker-compose.override.yml
+
+# Language models
 *.gguf
-*.gguf
+backend/models/

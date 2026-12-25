@@ -1,224 +1,95 @@
 """
-LLM API Endpoints
+Questions answered from the project's own sources.
+
+Every reply carries the passages it rests on. With a local model installed the reply is
+written by the model; without one it is the passages themselves.
 """
-import os
 
-from fastapi import APIRouter, HTTPException, BackgroundTasks, Depends
-from pydantic import BaseModel
-from typing import Optional, List, Dict
+import logging
+from functools import lru_cache
+from typing import List, Literal
+
+from fastapi import APIRouter, Depends
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
-from .model_manager import ModelManager
-from .config import LLMConfig
-from .prompt_templates import (
-    SYSTEM_PROMPT,
-    get_event_analysis_prompt,
-    get_prophecy_interpretation_prompt,
-    get_chronology_question_prompt,
-    get_pattern_analysis_prompt
-)
-from .retrieval import find_relevant_events
-from ..database import get_db
 
-router = APIRouter(prefix="/api/v1/llm", tags=["LLM"])
+from app.database import get_db
+from app.llm.config import LLMConfig
+from app.llm.model import LocalModel
+from app.llm.retrieval import find_passages
 
-# Global model manager (lazy loaded)
-_model_manager: Optional[ModelManager] = None
+logger = logging.getLogger(__name__)
+router = APIRouter()
+
+INSTRUCTIONS = """Use the following context to answer questions. Copy dates and names exactly, \
+and say whose date it is. If the context does not say, answer that the sources do not say.
+
+"""
+PASSAGES_USED = 3  # a small model confuses the dates of different events when given more
+NOTHING_FOUND = "Nothing in the sources matches that question. Try naming a person, place or event."
+HISTORY_USED = 4  # earlier messages given to the model
 
 
-def get_model_manager() -> ModelManager:
-    """Get or create model manager singleton"""
-    global _model_manager
-    if _model_manager is None:
-        config = LLMConfig()
-        _model_manager = ModelManager(config)
-        _model_manager.load_model()
-    return _model_manager
+@lru_cache(maxsize=1)
+def get_model() -> LocalModel:
+    return LocalModel(LLMConfig())
+
+
+class Message(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(max_length=8000)
 
 
 class ChatRequest(BaseModel):
-    message: str
-    conversation_history: Optional[List[Dict[str, str]]] = []
-    max_tokens: Optional[int] = 512
-    temperature: Optional[float] = 0.7
+    message: str = Field(min_length=1, max_length=2000)
+    conversation_history: List[Message] = Field(default=[], max_length=50)
+
+
+class Passage(BaseModel):
+    number: int
+    kind: Literal["event", "king", "verse", "annals"]
+    id: int | None
+    title: str
+    text: str
 
 
 class ChatResponse(BaseModel):
-    response: str
-    model: str
-    tokens_used: int
-
-
-class EventAnalysisRequest(BaseModel):
-    event_id: int
-
-
-class ProphecyInterpretationRequest(BaseModel):
-    prophecy_text: str
-    context: Optional[str] = ""
-
-
-class ChronologyQuestionRequest(BaseModel):
-    question: str
-    max_events: int = 10
+    answer: str
+    written_by: Literal["model", "search"]
+    passages: List[Passage]
 
 
 @router.post("/chat", response_model=ChatResponse)
-async def chat(request: ChatRequest, db: Optional[Session] = Depends(get_db)):
-    """General chat interface with Biblical knowledge + RAG"""
-    try:
-        manager = get_model_manager()
-        
-        # RAG: Search database for relevant context (optional - graceful fallback)
-        relevant_context = ""
-        if db:
-            try:
-                relevant_events = find_relevant_events(db, request.message)
-                
-                # Build context from relevant events
-                if relevant_events:
-                    context_parts = ["**Relevant Historical Events from Ussher's Chronology:**\n"]
-                    for event in relevant_events:
-                        year_display = f"{abs(event.year_start)} {'BC' if event.year_start < 0 else 'AD'}"
-                        context_parts.append(f"- **{year_display}**: {event.name}")
-                        if event.description:
-                            context_parts.append(f"  {event.description[:200]}...")
-                        if event.biblical_source:
-                            context_parts.append(f"  Source: {event.biblical_source}")
-                    relevant_context = "\n".join(context_parts)
-            except Exception as db_error:
-                # Database unavailable - continue without RAG
-                print(f"RAG search failed (database unavailable): {db_error}")
-        
-        # Build conversation with system prompt + RAG context
-        messages = [{"role": "system", "content": SYSTEM_PROMPT}]
-        
-        # Add RAG context if available
-        if relevant_context:
-            messages.append({
-                "role": "system", 
-                "content": f"{relevant_context}\n\nUse the above historical data to answer accurately."
-            })
-        
-        messages.extend(request.conversation_history)
+def chat(request: ChatRequest, db: Session = Depends(get_db), model: LocalModel = Depends(get_model)):
+    passages = find_passages(db, request.message)
+    if not passages:
+        return ChatResponse(answer=NOTHING_FOUND, written_by="search", passages=[])
+
+    if model.available:
+        context = "\n".join(f"{p['title']}: {p['text']}" for p in passages[:PASSAGES_USED])
+        messages = [{"role": "system", "content": INSTRUCTIONS + context}]
+        messages += [m.model_dump() for m in request.conversation_history[-HISTORY_USED:]]
         messages.append({"role": "user", "content": request.message})
-        
-        response_text = manager.chat(messages)
-        
-        return ChatResponse(
-            response=response_text,
-            model=manager.config.model_name,
-            tokens_used=len(response_text.split())  # Approximate
-        )
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"LLM error: {str(e)}")
+        try:
+            return ChatResponse(answer=model.chat(messages), written_by="model", passages=passages)
+        except (RuntimeError, ValueError):  # out of context or memory, or a broken model file
+            logger.exception("The language model failed; replying with the passages alone")
+
+    return ChatResponse(answer=_best_passages(passages), written_by="search", passages=passages)
 
 
-@router.post("/analyze-event")
-async def analyze_event(request: EventAnalysisRequest, db: Session = Depends(get_db)):
-    """Analyze a specific historical event"""
-    from ..models.chronology import ChronologyEvent
-    
-    event = db.query(ChronologyEvent).filter(ChronologyEvent.id == request.event_id).first()
-    if not event:
-        raise HTTPException(status_code=404, detail="Event not found")
-    
-    manager = get_model_manager()
-    
-    event_dict = {
-        "name": event.name,
-        "year_start": event.year_start,
-        "era": event.era.value if hasattr(event.era, 'value') else str(event.era),
-        "description": event.description or "No description available",
-        "biblical_source": event.biblical_source or "N/A"
-    }
-    
-    prompt = get_event_analysis_prompt(event_dict)
-    messages = [
-        {"role": "system", "content": SYSTEM_PROMPT},
-        {"role": "user", "content": prompt}
-    ]
-    
-    analysis = manager.chat(messages)
-    
-    return {"event": event_dict, "analysis": analysis}
+def _best_passages(passages: List[dict]) -> str:
+    """Up to two events or kings, or the best verse and entry when there are none, quoted."""
+    best = [p for p in passages if p["kind"] in ("event", "king")][:2]
+    if not best:
+        kinds = {}
+        for passage in passages:
+            kinds.setdefault(passage["kind"], passage)
+        best = list(kinds.values())
+    return "\n\n".join(f"{p['title']}: {p['text']} [{p['number']}]" for p in best)
 
 
-@router.post("/interpret-prophecy")
-async def interpret_prophecy(request: ProphecyInterpretationRequest):
-    """Interpret a Biblical prophecy using historicist method"""
-    manager = get_model_manager()
-    
-    prompt = get_prophecy_interpretation_prompt(request.prophecy_text, request.context)
-    messages = [
-        {"role": "system", "content": SYSTEM_PROMPT},
-        {"role": "user", "content": prompt}
-    ]
-    
-    interpretation = manager.chat(messages)
-    
-    return {
-        "prophecy": request.prophecy_text,
-        "interpretation": interpretation,
-        "method": "historicist"
-    }
-
-
-@router.post("/ask-chronology")
-async def ask_chronology(request: ChronologyQuestionRequest, db: Session = Depends(get_db)):
-    """Ask a question about Biblical chronology"""
-    relevant_events = find_relevant_events(db, request.question, limit=request.max_events)
-    
-    events_data = [{
-        "name": e.name,
-        "year_start": e.year_start,
-        "biblical_source": e.biblical_source or "historical"
-    } for e in relevant_events]
-    
-    manager = get_model_manager()
-    prompt = get_chronology_question_prompt(request.question, events_data)
-    messages = [
-        {"role": "system", "content": SYSTEM_PROMPT},
-        {"role": "user", "content": prompt}
-    ]
-    
-    answer = manager.chat(messages)
-    
-    return {
-        "question": request.question,
-        "answer": answer,
-        "relevant_events": events_data
-    }
-
-
-@router.get("/model-info")
-async def get_model_info():
-    """Get information about the loaded model"""
-    try:
-        manager = get_model_manager()
-        return {
-            "model_name": manager.config.model_name,
-            "quantization": manager.config.quantization,
-            "context_window": manager.config.context_window,
-            "device": "CPU (optimized)",
-            "threads": os.cpu_count() or 4,
-            "status": "loaded" if manager.model else "not_loaded"
-        }
-    except Exception as e:
-        return {
-            "status": "error",
-            "error": str(e)
-        }
-
-
-@router.post("/reload-model")
-async def reload_model(background_tasks: BackgroundTasks):
-    """Reload the model (useful after updates)"""
-    global _model_manager
-    _model_manager = None
-    
-    def load_in_background():
-        get_model_manager()
-    
-    background_tasks.add_task(load_in_background)
-    
-    return {"message": "Model reload initiated in background"}
+@router.get("/status")
+def get_status(model: LocalModel = Depends(get_model)):
+    """Whether replies are written by a model or quoted from the sources."""
+    return {"available": model.available, "model": model.config.model_file}

@@ -27,20 +27,16 @@ class Settings(BaseSettings):
     POSTGRES_PASSWORD: str = "sigandwa_dev"
     POSTGRES_DB: str = "sigandwa"
 
-    # Database - Neo4j
+    # Neo4j, optional
     NEO4J_URI: str = "bolt://localhost:7687"
     NEO4J_USER: str = "neo4j"
     NEO4J_PASSWORD: str = "sigandwa_dev"
 
-    # API Configuration
-    API_HOST: str = "0.0.0.0"
-    API_PORT: int = 8000
-    DEBUG: bool = True
+    # Print every database query
+    DEBUG: bool = False
 
     # Security
-    SECRET_KEY: str = "dev-secret-key-change-in-production"
-    ALGORITHM: str = "HS256"
-    # Required in the X-Admin-Key header by admin endpoints. Unset means they are disabled.
+    # Required in the X-Admin-Key header by endpoints that write. Unset means they are disabled.
     ADMIN_API_KEY: Optional[str] = None
 
     # CORS
@@ -51,7 +47,7 @@ class Settings(BaseSettings):
 
     # Application
     PROJECT_NAME: str = "Sigandwa"
-    VERSION: str = "0.1.0"
+    VERSION: str = "1.0.0"
 
     @property
     def postgres_url(self) -> str:

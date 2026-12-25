@@ -1,42 +1,30 @@
-"""
-Pydantic schemas for chronology API requests and responses.
-"""
+"""Request and response shapes for the timeline."""
 
-from pydantic import BaseModel, Field, field_validator
-from typing import Optional, Dict, Any
-from datetime import datetime
+from typing import Any, Dict, List, Optional
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.models.chronology import ChronologyEra, EventType
 
 
-class ChronologyEventBase(BaseModel):
-    """Base schema for chronology events."""
-
-    name: str = Field(..., description="Event name")
-    description: Optional[str] = Field(None, description="Detailed description")
-    year_start: int = Field(..., description="Start year (negative for BC, positive for AD)")
-    year_end: Optional[int] = Field(None, description="End year if event has duration")
-    year_start_min: Optional[int] = Field(None, description="Earliest possible start year")
-    year_start_max: Optional[int] = Field(None, description="Latest possible start year")
-    year_end_min: Optional[int] = Field(None, description="Earliest possible end year")
-    year_end_max: Optional[int] = Field(None, description="Latest possible end year")
-    era: ChronologyEra = Field(..., description="Chronological era")
-    event_type: EventType = Field(..., description="Primary event classification")
-    biblical_source: Optional[str] = Field(None, description="Biblical reference (e.g., Genesis 7)")
-    historical_source: Optional[str] = Field(None, description="Historical source references")
-    extra_data: Optional[Dict[str, Any]] = Field(None, description="Additional structured data")
+class EventBase(BaseModel):
+    name: str = Field(min_length=1, max_length=255)
+    description: Optional[str] = None
+    year_start: int = Field(description="Negative for BC, positive for AD")
+    year_end: Optional[int] = Field(None, description="Only for events that lasted years")
+    year_start_min: Optional[int] = Field(None, description="Earliest possible start")
+    year_start_max: Optional[int] = Field(None, description="Latest possible start")
+    year_end_min: Optional[int] = None
+    year_end_max: Optional[int] = None
+    era: ChronologyEra
+    event_type: EventType
+    biblical_source: Optional[str] = Field(None, max_length=255)
+    historical_source: Optional[str] = None
 
 
-class ChronologyEventCreate(ChronologyEventBase):
-    """Schema for creating new chronology events."""
-
+class EventCreate(EventBase):
     @field_validator(
-        "year_start",
-        "year_end",
-        "year_start_min",
-        "year_start_max",
-        "year_end_min",
-        "year_end_max",
+        "year_start", "year_end", "year_start_min", "year_start_max", "year_end_min", "year_end_max"
     )
     @classmethod
     def reject_year_zero(cls, value: Optional[int]) -> Optional[int]:
@@ -45,18 +33,59 @@ class ChronologyEventCreate(ChronologyEventBase):
         return value
 
 
-class ChronologyEventResponse(ChronologyEventBase):
-    """Schema for chronology event responses."""
+class EventResponse(EventBase):
+    model_config = ConfigDict(from_attributes=True)
 
     id: int
+    slug: Optional[str] = None
+    chronology: Optional[str] = Field(None, description="Which chronology the years follow")
 
-    class Config:
-        from_attributes = True
+
+class SourceResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    key: str
+    title: str
+    author: Optional[str] = None
+    year: Optional[int] = None
+    kind: str
+    url: Optional[str] = None
+    license: Optional[str] = None
+    note: Optional[str] = None
+
+
+class DateResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    chronology: str
+    year_start: int
+    year_end: Optional[int] = None
+    year_min: Optional[int] = None
+    year_max: Optional[int] = None
+    basis: Optional[str] = None
+    annals_entry: Optional[int] = None
+    annals_text: Optional[str] = None
+    source: SourceResponse
+
+
+class StatementResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    tradition: Optional[str] = None
+    statement: str
+    citation: Optional[str] = None
+    source: Optional[SourceResponse] = None
+
+
+class EventDetailResponse(EventResponse):
+    dates: List[DateResponse]
+    text: List[Dict[str, Any]] = Field(description="What the Bible says, quoted")
+    interpretations: List[StatementResponse] = Field(description="How traditions read it")
+    evidence: List[StatementResponse] = Field(description="What sources outside the Bible show")
+    prophecies: List[Dict[str, Any]]
 
 
 class TimelineSummaryResponse(BaseModel):
-    """Schema for timeline summary statistics."""
-
     total_events: int
     era_distribution: Dict[str, int]
     type_distribution: Dict[str, int]

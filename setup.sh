@@ -1,115 +1,33 @@
 #!/bin/bash
+# Install everything and load the data. Safe to run again.
+set -euo pipefail
+cd "$(dirname "$0")"
 
-# Sigandwa Setup Script
-# Initializes the development environment
+fail() { echo "Error: $1" >&2; exit 1; }
 
-set -e
+PYTHON=""
+for candidate in python3.11 python3.12 python3.10 python3; do
+    if command -v "$candidate" >/dev/null &&
+        "$candidate" -c 'import sys; sys.exit(not (3, 10) <= sys.version_info[:2] <= (3, 12))'; then
+        PYTHON=$candidate
+        break
+    fi
+done
+[ -n "$PYTHON" ] || fail "Python 3.10, 3.11 or 3.12 is needed (3.11 is best)."
+command -v npm >/dev/null || fail "Node.js 20.9 or later is needed."
+command -v docker >/dev/null || fail "Docker is needed, for the database."
 
-echo "=================================================="
-echo "Sigandwa: Biblical Cliodynamic Analysis System"
-echo "Setup Script"
-echo "=================================================="
-echo ""
+[ -f .env ] || cp .env.example .env
 
-# Check for Python
-if ! command -v python3 &> /dev/null; then
-    echo "✗ Python 3 is required but not installed."
-    exit 1
-fi
+echo "Installing the backend..."
+[ -d backend/venv ] || "$PYTHON" -m venv backend/venv
+backend/venv/bin/pip install -q -r backend/requirements.txt
 
-echo "✓ Python 3 found: $(python3 --version)"
+echo "Installing the frontend..."
+(cd frontend && npm ci --no-audit --no-fund)
 
-if ! python3 -c 'import sys; sys.exit(not (3, 10) <= sys.version_info[:2] <= (3, 12))'; then
-    echo "✗ Python 3.10, 3.11 or 3.12 is required (3.11 recommended): newer versions break pinned packages."
-    exit 1
-fi
+echo "Starting the database and loading the data..."
+docker compose up -d --wait postgres
+(cd backend && venv/bin/alembic upgrade head && venv/bin/python ../data/seed_db.py)
 
-# Check for Docker
-if ! command -v docker &> /dev/null; then
-    echo "✗ Docker is required but not installed."
-    exit 1
-fi
-
-echo "✓ Docker found: $(docker --version)"
-
-# Create .env file if it doesn't exist
-if [ ! -f .env ]; then
-    echo ""
-    echo "Creating .env file from template..."
-    cp .env.example .env
-    echo "✓ .env file created"
-    echo "⚠ Please review .env and update values as needed"
-fi
-
-# Create virtual environment
-echo ""
-echo "Creating Python virtual environment..."
-cd backend
-if [ ! -d "venv" ]; then
-    python3 -m venv venv
-    echo "✓ Virtual environment created"
-else
-    echo "✓ Virtual environment already exists"
-fi
-
-# Activate virtual environment
-source venv/bin/activate
-
-# Install dependencies
-echo ""
-echo "Installing Python dependencies..."
-pip install --upgrade pip
-pip install -r requirements.txt
-echo "✓ Dependencies installed"
-
-# Go back to root
-cd ..
-
-# Start Docker containers
-echo ""
-echo "Starting database containers..."
-docker compose up -d
-echo "✓ Databases starting (PostgreSQL and Neo4j)"
-
-# Wait for databases
-echo ""
-echo "Waiting for databases to be ready..."
-sleep 10
-
-# Run migrations
-echo ""
-echo "Running database migrations..."
-cd backend
-alembic upgrade head
-echo "✓ Migrations applied"
-
-# Seed database
-echo ""
-echo "Seeding chronology database..."
-cd ../data/seed
-python seed_db.py
-echo "✓ Database seeded"
-
-cd ../..
-
-echo ""
-echo "=================================================="
-echo "✓ Setup Complete!"
-echo "=================================================="
-echo ""
-echo "Next steps:"
-echo ""
-echo "1. Start the API server:"
-echo "   cd backend"
-echo "   source venv/bin/activate"
-echo "   uvicorn app.main:app --reload"
-echo ""
-echo "2. Access the API:"
-echo "   - API: http://localhost:8000"
-echo "   - Docs: http://localhost:8000/docs"
-echo ""
-echo "3. Access databases:"
-echo "   - PostgreSQL: localhost:5434"
-echo "   - Neo4j Browser: http://localhost:7474"
-echo ""
-echo "=================================================="
+echo "Done. Start Sigandwa with ./start_system.sh"

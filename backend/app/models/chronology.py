@@ -1,13 +1,9 @@
-"""
-SQLAlchemy models for chronology and events.
-These define the authoritative timeline from Creation to Present.
-"""
+"""Events of the timeline and the patterns they are examples of."""
 
-from sqlalchemy import Column, Integer, String, Text, Date, Enum, ForeignKey, JSON, Boolean
-from sqlalchemy.orm import relationship
-from datetime import date
-from typing import Optional
 import enum
+
+from sqlalchemy import JSON, Column, Enum, ForeignKey, Integer, String, Text
+from sqlalchemy.orm import relationship
 
 from app.database import Base
 
@@ -65,21 +61,20 @@ class ChronologyEra(CaseInsensitiveEnum):
 
 
 class ChronologyEvent(Base):
-    """
-    Core chronology table: the authoritative timeline.
-    Every event (Biblical or historical) is indexed here.
-    """
+    """An event of the timeline, Biblical or later."""
 
     __tablename__ = "chronology_events"
 
     id = Column(Integer, primary_key=True, index=True)
 
     # Event identification
+    # The slug ties a row to data/curated/timeline.json. Events added by users have none.
+    slug = Column(String(100), nullable=True, unique=True)
     name = Column(String(255), nullable=False, index=True)
     description = Column(Text, nullable=True)
 
-    # Temporal positioning (Ussher-based absolute dates)
-    # Dates are BC (negative) or AD (positive) in Ussher chronology
+    # Main date: Ussher's up to AD 70 where he gives one, otherwise the modern one.
+    # Negative for BC, positive for AD. The dates relationship holds each chronology.
     year_start = Column(Integer, nullable=False, index=True)
     year_end = Column(Integer, nullable=True)  # For events with duration
 
@@ -102,38 +97,9 @@ class ChronologyEvent(Base):
     extra_data = Column(JSON, nullable=True)  # Flexible schema for extra attributes
 
     # Relationships
-    actors = relationship("Actor", secondary="event_actors", back_populates="events")
+    dates = relationship("EventDate", cascade="all, delete-orphan")
+    statements = relationship("EventStatement", cascade="all, delete-orphan")
     patterns = relationship("Pattern", secondary="event_patterns", back_populates="events")
-
-
-class Actor(Base):
-    """
-    Individuals, nations, empires, or institutions involved in events.
-    """
-
-    __tablename__ = "actors"
-
-    id = Column(Integer, primary_key=True, index=True)
-    name = Column(String(255), nullable=False, unique=True, index=True)
-    actor_type = Column(
-        String(50), nullable=False, index=True
-    )  # person, nation, empire, institution
-    description = Column(Text, nullable=True)
-    year_start = Column(Integer, nullable=True)  # When actor emerged
-    year_end = Column(Integer, nullable=True)  # When actor ceased to exist
-
-    # Relationships
-    events = relationship("ChronologyEvent", secondary="event_actors", back_populates="actors")
-
-
-class EventActor(Base):
-    """Association table linking events to actors."""
-
-    __tablename__ = "event_actors"
-
-    event_id = Column(Integer, ForeignKey("chronology_events.id"), primary_key=True)
-    actor_id = Column(Integer, ForeignKey("actors.id"), primary_key=True)
-    role = Column(String(100), nullable=True)  # conqueror, victim, prophet, etc.
 
 
 class Pattern(Base):

@@ -1,129 +1,139 @@
-"""
-API routes for chronology operations.
-"""
+"""The timeline."""
+
+from typing import List, Literal, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
-from typing import List, Optional
 
+from app import corpus
+from app.api.security import require_admin
+from app.chronology.engine import ChronologyEngine, DatedEvent
 from app.database import get_db
-from app.chronology.engine import ChronologyEngine
 from app.models.chronology import ChronologyEra, EventType
+from app.models.prophecy import ProphecyFulfillment
+from app.models.sources import Source
 from app.schemas.chronology import (
-    ChronologyEventResponse,
-    ChronologyEventCreate,
+    DateResponse,
+    EventCreate,
+    EventDetailResponse,
+    EventResponse,
+    SourceResponse,
     TimelineSummaryResponse,
 )
 
 router = APIRouter()
 
-EARLIEST_YEAR = -10000
-LATEST_YEAR = 10000
+VERSES_SHOWN = 40
 
 
-@router.get("/events", response_model=List[ChronologyEventResponse])
-async def get_events(
-    year_start: Optional[int] = Query(None, description="Start year (negative for BC)"),
-    year_end: Optional[int] = Query(None, description="End year (negative for BC)"),
-    era: Optional[ChronologyEra] = Query(None, description="Filter by era"),
-    event_type: Optional[EventType] = Query(None, description="Filter by event type"),
-    limit: int = Query(100, ge=1, le=1000, description="Maximum number of events to return"),
-    offset: int = Query(0, ge=0, description="Number of events to skip, for paging"),
+def get_engine(
+    chronology: Literal["ussher", "modern"] = Query(
+        "ussher", description="Which dates to use. Events it does not date keep their main date"
+    ),
     db: Session = Depends(get_db),
-):
-    """
-    Retrieve events from the chronology.
-
-    Supports filtering by year range, era, and event type.
-    """
-    engine = ChronologyEngine(db)
-
-    # Filters combine, and either end of the range may be left open.
-    events = engine.get_events_in_range(
-        year_start if year_start is not None else EARLIEST_YEAR,
-        year_end if year_end is not None else LATEST_YEAR,
-    )
-
-    if era:
-        events = [e for e in events if e.era == era]
-
-    # Apply type filter if specified
-    if event_type:
-        events = [e for e in events if e.event_type == event_type]
-
-    return events[offset : offset + limit]
+) -> ChronologyEngine:
+    return ChronologyEngine(db, chronology)
 
 
-@router.get("/events/{event_id}", response_model=ChronologyEventResponse)
-async def get_event_by_id(event_id: int, db: Session = Depends(get_db)):
-    """Retrieve a specific event by ID."""
-    from app.models.chronology import ChronologyEvent
-
-    event = db.query(ChronologyEvent).filter(ChronologyEvent.id == event_id).first()
-
+def _find(engine: ChronologyEngine, event_id: int) -> DatedEvent:
+    event = engine.event(event_id)
     if not event:
         raise HTTPException(status_code=404, detail="Event not found")
-
     return event
 
 
-@router.post("/events", response_model=ChronologyEventResponse)
-async def create_event(event: ChronologyEventCreate, db: Session = Depends(get_db)):
-    """
-    Add a new event to the chronology.
+@router.get("/events", response_model=List[EventResponse])
+def get_events(
+    year_start: Optional[int] = Query(None, description="Negative for BC"),
+    year_end: Optional[int] = Query(None, description="Negative for BC"),
+    era: Optional[ChronologyEra] = None,
+    event_type: Optional[EventType] = None,
+    limit: int = Query(100, ge=1, le=1000),
+    offset: int = Query(0, ge=0),
+    engine: ChronologyEngine = Depends(get_engine),
+):
+    """Events in order of date. An event of uncertain date matches any year it may fall in."""
+    return engine.events(year_start, year_end, era, event_type)[offset : offset + limit]
 
-    This endpoint allows extending the timeline with new historical or Biblical events.
-    """
-    engine = ChronologyEngine(db)
 
-    new_event = engine.add_event(
-        name=event.name,
-        year_start=event.year_start,
-        era=event.era,
-        event_type=event.event_type,
-        description=event.description,
-        year_end=event.year_end,
-        year_start_min=event.year_start_min,
-        year_start_max=event.year_start_max,
-        year_end_min=event.year_end_min,
-        year_end_max=event.year_end_max,
-        biblical_source=event.biblical_source,
-        historical_source=event.historical_source,
-        extra_data=event.extra_data,
+@router.get("/events/{event_id}", response_model=EventDetailResponse)
+def get_event(event_id: int, engine: ChronologyEngine = Depends(get_engine)):
+    """One event: its date in each chronology, the Bible text, interpretations and evidence."""
+    event = _find(engine, event_id)
+    dates = []
+    for row in sorted(event.dates, key=lambda d: d.chronology, reverse=True):
+        date = DateResponse.model_validate(row)
+        entry = corpus.annals_entry(row.annals_entry) if row.annals_entry else None
+        date.annals_text = entry and entry["text"]
+        dates.append(date)
+    links = (
+        engine.db.query(ProphecyFulfillment)
+        .filter_by(event_id=event_id)
+        .order_by(ProphecyFulfillment.id)
+    )
+    return EventDetailResponse(
+        **EventResponse.model_validate(event).model_dump(),
+        dates=dates,
+        text=_passages(event.biblical_source),
+        interpretations=[s for s in event.statements if s.layer == "interpretation"],
+        evidence=[s for s in event.statements if s.layer == "evidence"],
+        prophecies=[
+            {
+                "prophecy_id": link.prophecy_id,
+                "reference": link.prophecy.reference,
+                "tradition": link.interpretation.tradition if link.interpretation else None,
+                "status": link.fulfillment_type.value,
+                "explanation": link.explanation,
+            }
+            for link in links
+        ],
     )
 
-    return new_event
+
+def _passages(references: Optional[str]) -> List[dict]:
+    """Quote each reference. Users may type anything, so skip what is not a passage."""
+    found = []
+    for reference in (references or "").split(";"):
+        try:
+            found.append(corpus.passage(reference.strip(), limit=VERSES_SHOWN))
+        except ValueError:
+            continue
+    return found
 
 
-@router.get("/events/{event_id}/contemporaneous", response_model=List[ChronologyEventResponse])
-async def get_contemporaneous_events(
-    event_id: int,
-    window_years: int = Query(10, description="Years before/after to search"),
-    db: Session = Depends(get_db),
-):
-    """
-    Find events occurring around the same time as the specified event.
-
-    Useful for identifying correlations and patterns across different domains.
-    """
+@router.post(
+    "/events",
+    response_model=EventResponse,
+    status_code=201,
+    dependencies=[Depends(require_admin)],
+)
+def create_event(event: EventCreate, db: Session = Depends(get_db)):
+    """Add an event. Requires the X-Admin-Key header."""
     engine = ChronologyEngine(db)
-    events = engine.find_contemporaneous_events(event_id, window_years)
+    return engine.event(engine.add_event(**event.model_dump()).id)
 
-    return events
+
+@router.get("/events/{event_id}/contemporaneous", response_model=List[EventResponse])
+def get_contemporaneous_events(
+    event_id: int,
+    window_years: int = Query(10, ge=0, le=1000),
+    engine: ChronologyEngine = Depends(get_engine),
+):
+    """Events that began within window_years of this one."""
+    return engine.contemporaneous(_find(engine, event_id), window_years)
 
 
 @router.get("/summary", response_model=TimelineSummaryResponse)
-async def get_timeline_summary(
-    start_year: Optional[int] = Query(None, description="Start year for summary"),
-    end_year: Optional[int] = Query(None, description="End year for summary"),
-    db: Session = Depends(get_db),
+def get_timeline_summary(
+    start_year: Optional[int] = None,
+    end_year: Optional[int] = None,
+    engine: ChronologyEngine = Depends(get_engine),
 ):
-    """
-    Get statistical summary of the timeline.
+    """Counts by era and type."""
+    return engine.summary(start_year, end_year)
 
-    Returns event counts, distribution by era and type, and year range.
-    """
-    engine = ChronologyEngine(db)
-    summary = engine.get_timeline_summary(start_year, end_year)
 
-    return summary
+@router.get("/sources", response_model=List[SourceResponse])
+def get_sources(db: Session = Depends(get_db)):
+    """Every source the timeline rests on."""
+    return db.query(Source).order_by(Source.kind, Source.title).all()

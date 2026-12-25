@@ -25,3 +25,8 @@ def years_between(start: int, end: int) -> int:
 def add_years(year: int, delta: int) -> int:
     """Shift a year by delta, skipping the non-existent year 0."""
     return from_linear(to_linear(year) + delta)
+
+
+def format_year(year: int) -> str:
+    """-586 -> "586 BC", 70 -> "AD 70"."""
+    return f"{-year} BC" if year < 0 else f"AD {year}"

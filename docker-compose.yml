@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   postgres:
     image: postgres:15-alpine
@@ -12,25 +10,22 @@ services:
     volumes:
       - ./data/postgres:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U sigandwa -p 5434"]
-      interval: 10s
+      test: ["CMD-SHELL", "pg_isready -U sigandwa -h localhost -p 5434"]
+      interval: 2s
       timeout: 5s
-      retries: 5
-    command: -p 5434
+      retries: 30
+    # Reachable from this computer only: the password above is public.
+    command: -p 5434 -c listen_addresses=localhost
 
+  # Optional. Start it with: docker compose --profile neo4j up -d
   neo4j:
     image: neo4j:5.15-community
     container_name: sigandwa_neo4j
+    profiles: ["neo4j"]
     network_mode: "host"
     environment:
       NEO4J_AUTH: neo4j/sigandwa_dev
-      NEO4J_PLUGINS: '["apoc"]'
-      NEO4J_dbms_security_procedures_unrestricted: apoc.*
+      NEO4J_server_default__listen__address: localhost
     volumes:
       - ./data/neo4j:/data
       - ./data/neo4j-logs:/logs
-    healthcheck:
-      test: ["CMD-SHELL", "cypher-shell -u neo4j -p sigandwa_dev 'RETURN 1'"]
-      interval: 10s
-      timeout: 5s
-      retries: 5

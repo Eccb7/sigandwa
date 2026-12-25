@@ -13,7 +13,7 @@ import os
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
 from app.database import Base
-from app.models import chronology, prophecy, simulation
+import app.models  # noqa: F401  (registers the tables)
 from app.config import settings
 
 # this is the Alembic Config object
@@ -29,6 +29,20 @@ if config.config_file_name is not None:
 # Add your model's MetaData object here for 'autogenerate' support
 target_metadata = Base.metadata
 
+# Tables from migration 001 that nothing uses any more. They stay, in case they hold data.
+RETIRED = {
+    "actors",
+    "event_actors",
+    "prophetical_patterns",
+    "world_indicators",
+    "simulation_scenarios",
+}
+
+
+def include_name(name, type_, parent_names):
+    return not (type_ == "table" and name in RETIRED)
+
+
 
 def run_migrations_offline() -> None:
     """Run migrations in 'offline' mode."""
@@ -36,6 +50,7 @@ def run_migrations_offline() -> None:
     context.configure(
         url=url,
         target_metadata=target_metadata,
+        include_name=include_name,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
     )
@@ -53,7 +68,9 @@ def run_migrations_online() -> None:
     )
 
     with connectable.connect() as connection:
-        context.configure(connection=connection, target_metadata=target_metadata)
+        context.configure(
+            connection=connection, target_metadata=target_metadata, include_name=include_name
+        )
 
         with context.begin_transaction():
             context.run_migrations()
